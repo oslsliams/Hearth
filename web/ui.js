@@ -1,0 +1,188 @@
+'use strict'
+const $=s=>document.querySelector(s),canvas=$('#map'),panel=$('aside')
+let previousToolbar='',mode='town',tab='',choice=-1,who=0,lot=0,slot=1,pin=true,flash,ac,last=Date.now(),acc=0,frame=0,frac=0
+const native=window.webkit?.messageHandlers?.host||window.hearth
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const btn=(a,s,c='',off=false)=>'<button data-do="'+a+'" class="'+c+'" '+(off?'disabled':'')+'>'+s+'</button>'
+const card=s=>'<div class="card">'+s+'</div>'
+const input=(id,v='',p='Name')=>'<input id="'+id+'" maxlength="55" placeholder="'+p+'" value="'+esc(v)+'">'
+function notice(s){clearTimeout(flash);$('#notice').hidden=false;$('#notice').textContent=s;flash=setTimeout(()=>$('#notice').hidden=true,3400)}
+function send(s){native?.postMessage(String(s))}
+function read(k){try{let a=JSON.parse(localStorage.getItem(k));if(valid(a))return a}catch{}}
+function save(){
+ try{
+  let k='hearth'+slot;w.stamp=Date.now()
+  if(read(k))localStorage.setItem(k+'bak',localStorage.getItem(k))
+  localStorage.setItem(k,JSON.stringify(w));localStorage.setItem('slot',slot);return true
+ }catch{notice('Save unavailable • export a backup');return false}
+}
+function loadSlot(i){
+ slot=i;let k='hearth'+slot,a=read(k),backup=!a&&read(k+'bak')
+ w=a||backup||fresh();offline(Date.now());focusCheck(Date.now());last=Date.now();acc=0;who=0;choice=-1;tab='';key=''
+ if(backup)notice('Recovered the previous save')
+ else if(a&&w.log[0]?.includes('Welcome back'))notice(w.log[0])
+}
+function tone(hz=523){
+ if(!w.volume||w.timer)return
+ try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=hz;v.gain.value=.045*w.volume;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.42);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.44)}catch{}
+}
+function timerText(){
+ if(!w.timer)return ''
+ let n=Math.max(0,Math.ceil((w.timer.left??(w.timer.end-Date.now()))/1000))
+ return (w.timer.rest?'Break ':'Focus ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+function topbar(){
+ let name=esc(w.name),info=(village()?'Medieval village':'Founding camp')+' · Day '+(1+Math.floor(w.clock/600))+' · '+['Spring','Summer','Autumn','Winter'][Math.floor(w.clock/1800)%4]
+ $('#title').innerHTML='<div><h1>'+name+'</h1><small>'+info+'</small></div>'
+ $('#stats').innerHTML=goods.map((s,i)=>'<span>'+s+' <b>'+w.stock[i]+'</b></span>').join('')+'<span>Homes <b>'+w.people.length+'/'+beds()+'</b></span>'
+ $('#ribbon').innerHTML=mode=='strip'?'<h2>'+name+'</h2>'+info+'<br>'+w.people.length+' residents · '+w.stock[0]+' wood · '+w.stock[2]+' food':''
+ let toolbar=(native?'<button id="grip" title="Move window">⠿</button>':'')+(mode=='town'?btn('pause',w.paused?'Play':'Pause')+btn('speed',w.speed+'×')+btn('mode5','Island')+btn('mode6','Strip')+btn('mode7','Tiny')+btn('photo','Postcard'):btn('mode4','Town'))+(w.timer?btn('timer',timerText(),'gold'):'')
+ if(toolbar!==previousToolbar){$('#tools').innerHTML=toolbar;previousToolbar=toolbar}
+ let hint=$('#guide')
+ hint.hidden=!w.tutorial||!!tab||choice>=0||!!w.timer
+ let next=[0,1,2].find(i=>!built(i))
+ if(!hint.hidden)hint.innerHTML=btn('skip','×','close')+'<b>Welcome to Hearth</b><p>'+(w.named?(next==null?'Your village is growing. Try Island while you work, or start a focus session.':w.houses.some(h=>h.k==next)?'Watch your builders finish the '+plans[next][0].toLowerCase()+'. Supplies arrive at the fire.':'Choose a glowing plot to build a '+plans[next][0].toLowerCase()+'.'):'Three settlers have lit a fire by the brook. Give their new home a name.')+'</p>'+(!w.named?btn('Name','Name village','gold'):next==null?btn('skip','Finish','gold'):w.houses.some(h=>h.k==next)?btn('People','Meet settlers'):btn('buy'+next,'Place '+plans[next][0],'gold'))
+}
+const thumbnails=[]
+function thumb(k){
+ if(thumbnails[k])return thumbnails[k]
+ let img=document.createElement('canvas');img.width=100;img.height=114
+ let prev=g;g=img.getContext('2d');at(50,95,()=>building({k,level:1}));g=prev;return thumbnails[k]='<img alt="" src="'+img.toDataURL()+'">'
+}
+function listPeople(){return w.people.map((c,i)=>card(btn('see'+i,esc(c.name))+' '+c.job+'<br><small>'+c.trait+' · '+c.task+'</small>')).join('')}
+function body(){
+ switch(tab){
+ case 'Name':return input('name',w.name)+btn('named','Settle here','gold')
+ case 'Build':return '<small>Choose a building, then a meadow plot. Construction uses shared supplies.</small>'+plans.map((p,i)=>btn('buy'+i,thumb(i)+'<div>'+p[0]+'<br><small>'+p[1]+' wood · '+p[2]+' stone<br>'+p[3]+'</small>'+(p[7]!=null&&!w.tech.includes(p[7])?'<br><b>Needs '+studies[p[7]][0]+'</b>':'')+'</div>','item',!allowed(i))).join('')
+ case 'People':return listPeople()
+ case 'Resident':{
+  let c=w.people[who],f=Object.keys(c.friend).sort((a,b)=>c.friend[b]-c.friend[a])[0]
+  return input('person',c.name)+btn('rename','Rename')+card(c.trait+' · '+c.job+'<p id="job"></p>Favorite company · '+(f?esc(w.people[f].name):'Meeting neighbors'))+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
+ }
+ case 'Property':{
+  let h=house(lot),p=plans[h.k]
+  return thumb(h.k)+input('property',h.name||p[0])+btn('retitle','Rename')+card(p[0]+' · Level '+h.level+'<br>'+p[3]+'<p id="progress"></p>')+(h.left?(h.k==12?btn('spark','Spend 1 spark • 30 work','',!w.stock[9]):''):h.level==1?btn('upgrade','Upgrade • 25 wood + 5 coins','',w.stock[0]<25||w.stock[3]<5):'')+btn('remove','Dismantle')
+ }
+ case 'Dismantle':return '<p>Remove this building and recover half the original wood? Existing residents stay.</p>'+btn('confirmRemove','Remove','gold')+btn('Property','Keep')
+ case 'Study':return '<p>Earn 2 lore each minute. Build a library for faster research.</p>'+studies.map(([n,c,d,r],i)=>card('<b>'+n+'</b><br>'+d+'<br>'+(w.tech.includes(i)?'Learned':r!=null&&!w.tech.includes(r)?'Requires '+studies[r][0]:btn('learn'+i,c+' lore','',w.stock[4]<c)))).join('')+'<p>The observatory is a Great Work. Builders finish it over time. Focus sparks can speed it up.</p>'
+ case 'Journal':return w.log.map(s=>card(esc(s))).join('')
+ case 'Focus':return (w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+btn('del'+i,'×','close'))).join('')
+ case 'Options':return btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
+ case 'Reset':return '<p>Start over in slot '+slot+'?</p>'+btn('resetNow','Start over')+btn('Options','Cancel')
+ case 'Economy':return '<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to 30 people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
+ default:return ''
+ }
+}
+function refresh(){
+ draw(canvas,w.clock+frac,frac,choice>=0)
+ topbar()
+ $('main').className=tab?'open':''
+ panel.hidden=!tab
+ let scroll=panel.scrollTop
+ if(tab)panel.innerHTML=btn('close','×','close')+'<h2>'+tab+'</h2>'+body()
+ panel.scrollTop=scroll
+ $('footer').innerHTML=choice>=0?'<b>Place '+plans[choice][0]+'</b>'+btn('auto','Pick a plot','gold')+btn('close','Cancel'):['Build','People','Economy','Study','Journal','Focus','Options'].map(n=>btn(n,n,n==tab?'on':n=='Build'?'gold':'')).join('')
+ live()
+}
+function live(){
+ if($('#clock'))$('#clock').textContent=timerText()
+ if($('#job')){let c=w.people[who];$('#job').textContent=c.task+' · '+c.deliveries+' trips'}
+ if($('#progress'))$('#progress').textContent=house(lot)?.left?house(lot).left+' work left':'Complete'
+}
+function show(t=''){choice=-1;tab=t;panel.scrollTop=0;refresh()}
+window.hostMode=(m,p)=>{mode=m;pin=p;document.body.className=(native?'':'browser ')+(m=='town'?'':'compact '+m);show()}
+function download(url,name){let a=document.createElement('a');a.download=name;a.href=url;a.click()}
+function begin(n,rest=false){w.timer={end:Date.now()+60000*n,rest};show('Focus')}
+document.addEventListener('pointerdown',e=>{if(e.target.id=='grip')send('drag')})
+document.addEventListener('keydown',e=>{if(e.key=='Escape')show()})
+document.addEventListener('click',e=>{
+ let a=e.target.closest('button')?.dataset.do
+ if(!a)return
+ let i=Number(a.match(/\d+$/)?.[0]),h=house(lot)
+ tone()
+ if(a.startsWith('mode')){if(native)send(i);else hostMode(['town','island','strip','tiny'][i-4],false);return}
+ if(a.startsWith('buy')){tab='';choice=i;notice('Select a + plot or let the settlers choose')}
+ else if(a.startsWith('see')){who=i;show('Resident')}
+ else if(a.startsWith('prop')&&Number.isFinite(i)){lot=i;show('Property')}
+ else if(a.startsWith('learn'))learn(i)
+ else if(a.startsWith('start'))begin(i)
+ else if(a.startsWith('done'))w.tasks[i].done=!w.tasks[i].done
+ else if(a.startsWith('del'))w.tasks.splice(i,1)
+ else if(a.startsWith('slot')){if(save())loadSlot(i)}
+ else switch(a){
+ case 'auto':{
+  let free=lots.filter(i=>!house(i)).sort((a,b)=>route(60,a).length-route(60,b).length)
+  if(build(free[0],choice)){notice('Builders called to '+plans[choice][0]);show()}else notice('No free plot or supplies')
+  break
+ }
+ case 'pause':w.paused=!w.paused;break
+ case 'speed':w.speed=w.speed==1?2:w.speed==2?5:1;break
+ case 'timer':if(mode!='town'){native?send(4):hostMode('town',false)}else show('Focus');break
+ case 'named':w.name=$('#name').value.trim()||w.name;w.named=true;show();break
+ case 'rename':w.people[who].name=$('#person').value.trim()||w.people[who].name;break
+ case 'assign':w.people[who].prefer=+$('#pref').value;notice('Preference saved for the next trip');break
+ case 'retitle':h.name=$('#property').value.trim();break
+ case 'upgrade':if(w.stock[0]>=25&&w.stock[3]>=5&&h.level==1){h.level++;w.stock[0]-=25;w.stock[3]-=5;log('Upgraded '+plans[h.k][0])}break
+ case 'spark':if(w.stock[9]&&h.left){w.stock[9]--;h.left=Math.max(1,h.left-30)}break
+ case 'remove':show('Dismantle');break
+ case 'confirmRemove':w.houses.splice(w.houses.indexOf(h),1);w.stock=w.stock.map(n=>Math.min(limit(),n));add(0,Math.floor(plans[h.k][1]/2));show();break
+ case 'custom':begin(Math.max(1,Math.min(240,+$('#mins').value||25)));break
+ case 'break':begin(5,true);break
+ case 'hold':if(w.timer.left)w.timer={end:Date.now()+w.timer.left,rest:w.timer.rest};else w.timer={left:Math.max(1,w.timer.end-Date.now()),rest:w.timer.rest};break
+ case 'cancel':w.timer=null;break
+ case 'add':if($('#task').value.trim())w.tasks.push({name:$('#task').value.trim(),done:false});break
+ case 'skip':w.tutorial=false;break
+ case 'guide':w.tutorial=true;w.named=false;show();break
+ case 'sound':w.volume=(w.volume+1)%3;tone(660);break
+ case 'motion':w.reduced=!w.reduced;break
+ case 'rain':w.weather=!w.weather;break
+ case 'fps':w.fps=w.fps==60?15:w.fps*2;break
+ case 'save':if(save())notice('Village saved');break
+ case 'photo':{let url=canvas.toDataURL();native?send(url):download(url,'Hearth.png');break}
+ case 'export':{let data=JSON.stringify(w);native?send('json'+data):download('data:application/json;charset=utf-8,'+encodeURIComponent(data),'Hearth.json');break}
+ case 'import':if(native)send('import');else {let f=$('#file');f.onchange=async()=>{if(f.files[0])receive(await f.files[0].text())};f.click()}return
+ case 'resetNow':w=fresh();key='';show();break
+ case 'close':show();break
+ default:show(tab==a?'':a)
+ }
+ save();refresh()
+})
+window.receive=s=>{try{let a=JSON.parse(s);if(!valid(a))throw Error();w=a;choice=-1;key='';offline(Date.now());show();save();notice('Village imported')}catch{notice('Could not read that village')}}
+canvas.onclick=e=>{
+ if(mode!='town'){native?send(4):hostMode('town',false);return}
+ let r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*984/r.width,b=(e.clientY-r.top)*590/r.height
+ let d=i=>{let [u,v]=xy(i);return Math.abs(u-a)+2*Math.abs(v-b)}
+ let i=cells.find(j=>d(j)<=42)
+ if(choice>=0){if(build(i,choice)){tone(730);notice('Builders called to '+plans[choice][0]);show();save()}else notice('Choose an open + plot with enough materials');return}
+ let id=w.people.findIndex((c,n)=>{let [u,v]=xy(c.at),[m,l]=xy(c.route[0]??c.at);return Math.abs(u+(m-u)*frac+(n%5-2)*6-a)<10&&Math.abs(v+(l-v)*frac+Math.floor(n/5)*3-6-b)<15})
+ if(id>=0){who=id;show('Resident');return}
+ let h=w.houses.find(h=>{let [u,v]=xy(h.i);return Math.abs(u-a)<27&&v-b>=0&&v-b<58})||house(i)
+ if(h){lot=h.i;show('Property')}else show()
+}
+function tick(){
+ let now=Date.now(),dt=now-last;last=now
+ if(!w.paused){
+  if(dt>15000){w.stamp=now-dt;offline(now)}
+  else{acc+=Math.max(0,dt)*w.speed;advance(Math.floor(acc/1000));acc%=1000}
+ }
+ frac=acc/1000
+ if(focusCheck(now)){tone(784);notice('Session complete');save();refresh()}
+}
+function render(ms){
+ if(ms-frame>=1000/(w.timer?15:w.fps)-1){
+  frame=ms;tick();draw(canvas,w.paused?w.clock:w.clock+frac,w.reduced?0:frac,choice>=0)
+ }
+ requestAnimationFrame(render)
+}
+try{loadSlot(Number(localStorage.getItem('slot'))||1)}catch{notice('Storage unavailable')}
+hostMode('town',true);send('ready');draw(canvas,0)
+setInterval(()=>{tick();if(performance.now()-frame>500)draw(canvas,w.clock+frac,frac,choice>=0);topbar();live();if(['Build','Study','People','Journal','Economy'].includes(tab)&&!panel.matches(':hover'))refresh()},1000)
+setInterval(save,10000);window.addEventListener('pagehide',save);requestAnimationFrame(render)
+if(window.hearth){
+ document.body.style.setProperty('--drag','drag')
+ window.addEventListener('message',e=>{
+  if(e.source!==window)return
+  if(e.data?.type=='hearth-window')hostMode(e.data.m,e.data.p)
+  if(e.data?.type=='hearth-import')receive(e.data.data)
+ })
+}
