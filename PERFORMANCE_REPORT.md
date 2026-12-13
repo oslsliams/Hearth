@@ -11,3 +11,7 @@ Apple silicon • wall time in milliseconds • one representative run per entry
 | 1,800 ticks with 100 residents | — | 341 |
 
 tests.js uses a filled map. journey.js holds the census steady for each timed interval and restores the progression checkpoint afterward. Different town layouts and history make the two 30-resident timings noninterchangeable. Route reuse reduces repeated grid searches. These are simulation timings only. Image decoding, rendering, battery life, memory, frame pacing and real-day operation require separate profiling. Frame presets are requested limits, not measured rates.
+
+## Hearth 3 development sample
+
+Mac JavaScriptCore, one run. For 1,800 simulation ticks, 10 residents took 17 ms, 30 took 102 ms, 50 took 171 ms and 100 took 404 ms. The separate 30-person 21,600-tick regression took 1,298 ms compared with 1,210 ms at baseline. Rendering and battery consumption are outside these measurements.

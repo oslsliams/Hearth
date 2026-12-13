@@ -5,3 +5,7 @@
 - Audio covers interface tones and optional generative chimes. Full environmental sound, original score and advanced task management remain open.
 - Locally signed Apple silicon alpha only. Windows, multi-monitor hotplug, underlying click targets, prolonged sleep, native dialogs, energy use, keyboard accessibility and all screen sizes need more testing. Saves use individual localStorage writes with backups, without a multi-key transaction. Browser and native slots may differ.
 - No Steam integration, achievements, cloud saves, public release or notarization. No wallpaper mode.
+
+## Hearth 3 preview
+
+Strip shows at most 11 buildings and hides overlapping walkers. Crowds can overlap at the fire. Elevation is visual and pathfinding still uses the underlying grid. The waterfall and river follow a fixed corridor. Sleep hides most residents indoors. Animal encounters are brief scripted events. Storage fills quickly and excess deliveries can be capped. Tour changes expire on exit. Audio, Windows, native accessibility, extended performance and distribution signing remain open.
