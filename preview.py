@@ -4,31 +4,56 @@ import subprocess as sp
 import shutil
 sp.run(['./build.command'],check=True)
 bundle=Path('HearthQA.app/Contents')
-shutil.copytree('Hearth.app/Contents',bundle,dirs_exist_ok=True)
+shutil.copytree('Hearth3.app/Contents',bundle,dirs_exist_ok=True)
 plist=bundle/'Info.plist'
-plist.write_text(plist.read_text().replace('org.unseeninteractive.hearth','org.unseeninteractive.hearthqa'))
+plist.write_text(plist.read_text().replace('org.unseeninteractive.hearth3','org.unseeninteractive.hearthqa'))
 src=Path('main.swift').read_text().replace('=="Preview.app"','=="HearthQA.app"')
 start=src.index('  if test {Dispatch')
 end=src.index(' func place(',start)
 script=r"""
   if test {DispatchQueue.main.asyncAfter(deadline:.now()+3){ self.shoot(0) }}
  }
+ func movie(_ dir:URL){
+  let path=dir.appendingPathComponent("walk.gif")
+  guard let gif=CGImageDestinationCreateWithURL(path as CFURL,"com.compuserve.gif" as CFString,36,nil) else {NSApp.terminate(nil);return}
+  CGImageDestinationSetProperties(gif,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFLoopCount:0]] as CFDictionary)
+  let start=ProcessInfo.processInfo.systemUptime
+  func frame(_ i:Int){
+   let config=WKSnapshotConfiguration()
+   config.snapshotWidth=340
+   self.view.takeSnapshot(with:config){image,error in
+    if let cg=image?.cgImage(forProposedRect:nil,context:nil,hints:nil){
+     CGImageDestinationAddImage(gif,cg,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFDelayTime:0.16]] as CFDictionary)
+    }
+    if i==35{
+     _=CGImageDestinationFinalize(gif)
+     NSApp.terminate(nil)
+    }else{
+     let delay=max(0.01,Double(i+1)*0.16-(ProcessInfo.processInfo.systemUptime-start))
+     DispatchQueue.main.asyncAfter(deadline:.now()+delay){frame(i+1)}
+    }
+   }
+  }
+  frame(0)
+ }
  func shoot(_ i:Int){
-  let folder=Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("comparison")
-  let demo=try! String(contentsOf:Bundle.main.url(forResource:"Orchard",withExtension:"json")!,encoding:.utf8)
+  let folder=Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("comparison3")
   let scenes=[
     ("camp","w.paused=true;refresh()"),
-    ("town","receive(JSON.stringify("+demo+"));w.paused=false;advance(45);w.paused=true;w.sky='Sunset';document.getElementById('notice').hidden=true;show()"),
-    ("night","w.sky='Rain';w.clock=405;refresh()"),
-    ("book","w.sky='Sunset';show('Build')"),
-    ("lane","if(typeof zoom!='undefined'){zoom=1.65;observing=true};w.sky='Night';show()"),
-    ("person","if(typeof resetCamera!='undefined')resetCamera();w.sky='Auto';w.clock=120;show('Resident')"),
-    ("garden","w=migrate(JSON.parse(JSON.stringify(window.tours[1])));advance(52);w.paused=true;show()"),
-    ("strip","show()")]
+    ("town","w=willowbend();advance(127);w.paused=true;show()"),
+    ("rain","advance(228);show()"),
+    ("sunset","advance(110);w.sky='Sunset';show()"),
+    ("night","advance(66);w.sky='Night';show()"),
+    ("person","advance(201);w.sky='Day';who=2;show('Resident')"),
+    ("lane","w.sky='Sunset';zoom=1.65;observing=true;show()"),
+    ("strip","resetCamera();observing=false;show()")]
   if i==scenes.count {
    self.run(4); self.run(2);let pass=self.win.ignoresMouseEvents;self.run(0)
    try? "pass-through flag \(pass), restored \(!self.win.ignoresMouseEvents)".write(to:folder.appendingPathComponent("window.txt"),atomically:true,encoding:.utf8)
-   NSApp.terminate(nil);return
+   self.view.evaluateJavaScript("w=willowbend();advance(121);w.sky='Sunset';zoom=1.85;observing=true;show();void 0"){_,_ in
+    DispatchQueue.main.asyncAfter(deadline:.now()+0.6){ self.movie(folder) }
+   }
+   return
   }
   if i==7 {self.run(6)}
   self.view.evaluateJavaScript("document.querySelector('aside').style.animation='none';"+scenes[i].1+";void 0"){_,error in
@@ -43,6 +68,5 @@ script=r"""
  }
 """
 Path('/tmp/hearth-preview.swift').write_text(src[:start]+script+src[end:])
-shutil.copy('Orchard.json',bundle/'Resources')
 sp.run(['swiftc','-module-cache-path','/tmp/hearth-cache','/tmp/hearth-preview.swift','-o',bundle/'MacOS/Hearth'],check=True)
 sp.run(['codesign','--force','--sign','-','HearthQA.app'],check=True)

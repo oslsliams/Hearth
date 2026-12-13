@@ -35,3 +35,12 @@ click('Economy');click('Districts');$('#ward0').value='Pine';$('#kind0').value='
 expect(w.wards[0].kind===2&&wardName(0)==='Pine','district edit')
 click('prop48');click('decor1');expect(house(48).decor==1,'landscaping')
 'PASS: UI, save recovery, migration, camera, weather, tour isolation, districts and landscaping'
+let homeWorld=w
+click('tour2');expect(w.routines&&w.people.length===10&&parked===homeWorld,'Willowbend opens')
+advance(130);click('pantry');expect(w.fullStock,'more resources')
+for(let m of ['tiny','strip','island','town']){
+ hostMode(m,false)
+ expect(canvas.width===(m==='strip'?1720:1968),'canvas width '+m)
+}
+click('returnTour');expect(w===homeWorld&&!parked,'original world restored')
+'PASS live tour entry and exit, resizing and stock drawer'
