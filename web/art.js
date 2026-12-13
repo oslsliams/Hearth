@@ -2,7 +2,9 @@
 let g,seed=1,T=0,dusk=0,ground,key='',sprites=new Map()
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const R=(n)=>Math.floor(rand()*n), pick=a=>a[R(a.length)]
-const xy=i=>[492+(x(i)-y(i))*42,94+(x(i)+y(i))*21]
+// Keep plot IDs stable across generations. The high pastures share a raised shelf.
+const high=i=>x(i)<=4&&y(i)<=4
+const xy=i=>[492+(x(i)-y(i))*42,94+(x(i)+y(i))*21-(high(i)?32:0)]
 const ink='#483e39',bark='#805035',wheat='#ffce68',cream='#ffe6b4'
 function box(c,a,b,d,e){g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),d,e)}
 function poly(c,...a){g.fillStyle=c;g.beginPath();g.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
@@ -52,17 +54,28 @@ function halo(a,b,r,color){
  grad.addColorStop(0,color);grad.addColorStop(1,color.slice(0,7)+'00')
  box(grad,a-r,b-r,r*2,r*2)
 }
+function rim(a){
+ let u=a-492
+ let cut=Math.max(0,1-Math.abs(a-408)/56)
+ return 535-Math.abs(u)*.5+(1-cut)*(13*Math.sin(a*.043)+7*Math.sin(a*.093)+4*Math.cos(a*.17)+16*Math.sin(a*.021))
+}
+function outline(){
+ let pts=[]
+ for(let a=41;a<=943;a+=4)pts.push(a,rim(a))
+ for(let a=941;a>=41;a-=4)pts.push(a,69+Math.abs(a-492)*.5+Math.sin(a*.051)*9)
+ return pts
+}
 function cliff(){
  // Overlapping buttresses expose sandstone beneath the grass and taper into mist.
  for(let side of [-1,1]){
-  for(let j=0;j<39;j++){
-   let u=side*(452-j*12),a=492+u,b=536-Math.abs(u)*.5-6
-   let depth=38+Math.sin(j*.43)*15+j*1.6+R(29)
+  for(let j=0;j<38;j++){
+   let u=side*(452-j*12),a=492+u,b=rim(a)-6
+   let depth=43+Math.sin(j*.43+side)*21+j*1.23+R(19)
    let p=side<0?['#422f46','#694454','#a75b43','#d0824b','#edb769']:['#292840','#4e3c4f','#744048','#955738','#c78249']
    for(let k=0;k<6;k++){
     let t=[1,.84,.68,.58,.39,.21][k]*depth
-    let v=10+R(8)
-    poly(p[[0,1,2,1,3,4][k]],a-v,b-20,a+v,b-20,a+v-2,b+t-9,a+4,b+t,a-v,b+t-7)
+    let v=13+R(12)
+    poly(p[[0,1,2,1,3,4][k]],a-v,b-29,a+v,b-29,a+v-2,b+t-9,a+4,b+t,a-v,b+t-7)
     poly('#25163561',a+4,b-8,a+v,b-10,a+v-2,b+t-9,a+4,b+t)
     line('#ffc06855',a-v+2,b+1,a-v+2,b+t-9,1)
    }
@@ -106,17 +119,38 @@ function bridge(a,b){
   }
  })
 }
+function terraces(season){
+ // Shaded scarp, moss, meadow lip and twin access stairs.
+ for(let u=-192;u<=192;u+=4){
+  let a=492+u,b=285-Math.abs(u)*.5+Math.sin(.1*u)*3
+  box(pick(['#815a46','#92674b','#ad815a','#b88c61']),a,b-36,6,37+R(4))
+  for(let k=0;k<6;k++)box(pick(['#352f392f','#fff3a833']),a,b-R(32),5,2+R(4))
+  if(R(5)==0)plant(9,a,b+6,18+R(16))
+  box('#546832',a,b-35,6,7+R(8))
+  box(season==3?'#e8f4ef':'#c2c957',a,b-37,6,6)
+ }
+ diamond(['#b1bc54','#9dae44','#ca953b','#cfdddb'][season],492,151,194)
+}
 function land(){
  let old=g;ground=surface(W*2,H*2);g=ground.getContext('2d');g.scale(2,2)
  let season=Math.floor(w.clock/1800)%4
  seed=w.seed;cliff()
- for(let z=11;z>=0;z-=2)diamond(z>6?'#536138':'#7f9637',492,304+z,463)
- diamond(['#94a846','#859d38','#b1903b','#b7ccc5'][season],492,304,463)
+ let edge=outline()
+ for(let z=10;z>0;z-=3)at(0,z,()=>poly(z>5?'#465630':'#758a32',...edge))
+ g.save()
+ poly(['#91a640','#859d38','#b1903b','#b7ccc5'][season],...edge);g.clip()
+ terraces(season)
  for(let n=0;n<47000;n++){
-  let u=R(460)-230,v=R(460)-230,a=492+u-v,b=304+(u+v)*.5
+  let u=R(504)-252,v=R(504)-252,a=492+u-v,b=304+(u+v)*.5
   let tone=Math.sin(u*.06)+Math.cos(v*.1)+Math.cos((v-u)*.032)
   oval(season==3?'#fff9e94d':tone+rand()>.8?'#ffe97838':'#284d242a',a,b,1+R(6),1+R(2))
   if(n%14==0)line(season==3?'#f7ffff':'#f1db6e88',a,b,a-1,b-3,1)
+ }
+ g.restore()
+ for(let a=50;a<934;a+=6+R(10)){
+  if(Math.abs(a-405)<23)continue
+  let b=rim(a)
+  plant(pick([8,8,9,11,10]),a,b+7,15+R(27))
  }
  for(let i of cells){
   let [a,b]=xy(i)
@@ -140,6 +174,11 @@ function land(){
  for(let j=0;j<34;j++){
   let u=R(410);if([42,210,378].some(n=>Math.abs(n-u)<32))continue
   plant(pick([9,11]),828-u,267+u/2+pick([-22,22]),12+R(16))
+ }
+ for(let dir of [-1,1])for(let j=0;j<14;j++){
+  let a=492+dir*(42+j*3),b=209+3.9*j
+  line('#644732',a-13,b+dir*6,a+13,b-dir*6,6)
+  line('#e5c493',a-13,b+dir*6-2,a+13,b-dir*6-2,3)
  }
  for(let i of [19,63,107])bridge(...xy(i))
  for(let i of cells.filter(wild)){
@@ -180,7 +219,8 @@ function building(h){
   if(h.left>h.total*.74)return
   g.save();g.beginPath();g.rect(-65,-s*(1-h.left/h.total),130,130);g.clip()
  }
- if(n>=15)stamp('eras',n-15+Math.floor((n-15)/3),0,7,s)
+ if(n===6&&h.i!=null)millTower()
+ else if(n>=15)stamp('eras',n-15+Math.floor((n-15)/3),0,7,s)
  else {
   g.save()
   if(n==1&&h.i%3==0)g.scale(-1,1)
@@ -192,31 +232,122 @@ function building(h){
  if(h.decor==1)plant(10,-25,8,24)
  if(h.decor==2)plant(15,24,4,39)
  if(h.level>1||h.decor==3){line(ink,23,-43,23,-81);poly('#bf3f31',23,-81,39,-77,33,-71,23,-69)}
- if([1,5,7,10,18].includes(n)&&!h.left)smoke(10,-s*.81)
+ if(!h.left&&h.i!=null)operation(h,s)
+}
+// Tapered stone mill with courses, timber gallery and a tiled cone.
+function millTower(){
+ poly('#51352c',-24,-4,-14,-57,14,-57,24,-4,0,4)
+ for(let row=0;row<10;row++){
+  let v=-5-row*5,r=22-row*.9
+  for(let j=0;j<6;j++){
+   let u=-r+j*r/3
+   box(j<3?['#e0ba83','#ecc98e','#dcb280'][(row+j)%3]:['#b17a54','#be9160'][(j+row)%2],u,v-5,r/3-.4,4.6)
+  }
+ }
+ for(let k=0;k<6;k++){
+  let r=24-k*3.7,v=-55-k*5
+  poly('#4e3431',-r,v,0,v-13,r,v,0,v+6)
+  poly(k%2?'#c75330':'#e66e32',-r+2,v-1,0,v-12,0,v+3)
+  poly('#8b3827',r-2,v-1,0,v-12,0,v+3)
+ }
+ oval('#4e3029',-5,-14,6);box('#4e3029',-11,-14,12,13)
+ for(let j=0;j<4;j++)box('#a26a3b',-10+j*2.6,-14,2,12)
+ for(let j of [-1,1]){
+  line(ink,0,-25,j*27,-31,5);line('#cc8548',0,-27,j*27,-33,2)
+  line(ink,0,-34,j*27,-40,2)
+  for(let i=0;i<5;i++)line('#694127',j*i*6,-25-i*1.3,j*i*6,-35-i*1.3,2)
+ }
+ plant(8,17,5,24)
+}
+function active(h){
+ return w.people.some(c=>c.at==h.i&&c.task=='Working')||w.clock-(h.batch??-100)<5
+}
+function operation(h,s){
+ let hot=active(h),n=h.k
+ if(hot&&[5,7,18].includes(n))smoke(11,-s*.78)
+ if(n==7&&hot){
+  halo(-13,-15,22,'#ff8729cc')
+  for(let i=0;i<3;i++)oval('#f9c367',12+i*5,-6,3,2)
+ }
+ if(n==8){
+  if(hot||w.people.some(c=>c.site==h.i&&c.task=='Visiting')){
+   line(bark,22,-24,22,-59)
+   poly('#ffd050',22,-59,38,-57+Math.sin(T*4)*3,22,-47)
+   plant(12,25,4,22)
+  }else if(w.clock%600>490&&w.routines)box('#482a29bc',-22,-21,45,14)
+ }
+ if(n==6){
+  // Blades articulated around a single hub, driven by completed and current milling.
+  at(1,-52,()=>{
+   g.rotate(.7854+(h.batches||0)*Math.PI/2+(hot?Math.min(1,(T%1))*Math.PI/2:0))
+   for(let j=0;j<4;j++){
+    g.rotate(Math.PI/2)
+    box('#4a3027',-5,8,11,31);box('#f5db99',-4,9,8,28)
+    for(let k=0;k<5;k++)box('#986237',-4,11+k*6,8,1)
+    box('#6c402c',-2,0,3,39)
+   }
+   oval('#51302a',0,0,5);oval('#d99547',0,0,3)
+  })
+ }
+ if(n==2){
+  let age=Math.min(1,(w.clock-(h.batch??-90))/14)
+  for(let j=0;j<9;j++){
+   let u=j*4-18,v=3-Math.abs(u)*.38
+   oval('#684528',u,v,4,2)
+   line(age>.6?'#f2b931':'#81ab35',u,v,u+Math.sin(T+j)*2,v-2-age*10,2)
+  }
+ }
 }
 function smoke(a,b){
  for(let n=0;n<6;n++){let d=(T*10+n*6)%36;oval('#ffe9cd4f',a+d*.43+Math.sin(d/4)*2,b-d,1+d*.19)}
 }
 function position(c,id,f){
  let [a,b]=xy(c.at),[u,v]=xy(c.route[0]??c.at)
- let radius=c.at==60||c.task=='Working'?12+id%5*5:7
+ let radius=c.breakTime=='Supper'&&!c.route.length?39+id%2*8:c.at==60||c.task=='Working'?12+id%5*5:7
  return [a+(u-a)*f+Math.cos(id*2.4)*radius,b+(v-b)*f+10+Math.sin(id*2.4)*radius*.5]
 }
 function citizen(c,id){
- let walking=c.route.length,work=c.task=='Working'
+ let walking=c.route.length,work=c.task=='Working',load=c.cargo||c.inputs
+ let phase=T*8+id,swing=Math.sin(phase),social=!walking&&(c.breakTime=='Supper'||c.task=='Visiting')
+ if(c.breakTime=='Sleeping'&&!walking){
+  if(id%3==0){g.fillStyle=cream;g.font='bold 12px Georgia';g.fillText('z',0,-23+3*Math.sin(T))}
+  return
+ }
  let bounce=walking?Math.abs(Math.sin(T*7+id))*3:0
  let turn=c.route.length&&xy(c.route[0])[0]<xy(c.at)[0]
  oval('#2b203a72',0,0,9,3)
  g.save();if(turn)g.scale(-1,1)
- if(work)g.rotate(.13*Math.sin(T*5))
- stamp('folk',id%12,0,1-bounce,29)
- if(c.cargo||c.job=='Builder'&&c.task=='Outbound'){
-  let k=Number(Object.keys(c.cargo||{0:1})[0])
-  if(k===0||k===5)for(let n=0;n<3;n++){line('#723c20',4,-7-n*3,16,-10-n*3,4);oval('#ffc673',16,-10-n*3,2)}
+ for(let j of [-1,1]){
+  let dx=walking?swing*3*j:0,dy=walking?Math.min(0,Math.cos(phase)*j*3):0
+  line('#472f2b',j*3,-7-bounce,j*3+dx,dy-1,3)
+  oval('#5b3626',j*3+dx+1,dy-1,2.6,1.6)
+ }
+ g.save()
+ let lift=walking?bounce:work?2*swing:social?-2:Math.sin(T*2+id)*.6
+ g.translate(0,-lift);g.beginPath();g.rect(-19,-34,38,30);g.clip()
+ if(work)g.rotate(.11*swing)
+ stamp('folk',id%12,0,1,29);g.restore()
+ let handY=load?-10:work?-13+swing*6:social?-17+3*swing:-8
+ let handX=walking&&!load?6-4*swing:9
+ line('#59382c',4,-13-lift,handX,handY,3.8);oval('#ffca8d',handX,handY,1.9)
+ if(work&&['Builder','Farmer','Woodcutter','Forester','Mason'].includes(c.job)){
+  line('#714129',7,handY+3,14,handY-6,2);line('#bcc7c2',11,handY-8,17,handY-4,3)
+ }
+ if(rainNow()&&walking){
+  line(ink,-6,-10,-6,-35,1.5)
+  let col=['#ba4136','#388898','#df9332'][id%3]
+  poly(col,-22,-29,-15,-35,-6,-38,4,-35,11,-29)
+  poly('#ffe6b38c',-13,-29,-6,-38,1,-29)
+ }
+ if(load||c.job=='Builder'&&c.task=='Outbound'){
+  let k=Number(Object.keys(load||{0:1})[0])
+  if(k==7){oval('#d0af70',11,-9,5,6);oval('#fff5cd',11,-14,4,2)}
+  else if(k==8){oval('#9c4827',11,-10,8,5);oval('#ffbf54',11,-11,7,4);for(let j=0;j<3;j++)line(cream,8+j*3,-13,7+j*3,-11,1)}
+  else   if(k===0||k===5)for(let n=0;n<3;n++){line('#723c20',4,-7-n*3,16,-10-n*3,4);oval('#ffc673',16,-10-n*3,2)}
   else if(k==1)plant(9,10,-5,15)
   else {oval('#6f3525',10,-8,7,4);for(let j=0;j<3;j++)oval(['#ffa331','#f7cc65','#fd754b'][j],6+j*4,-12,2.6)}
  }
- if(work)line('#efd2a3',7,-9,14,-15+Math.sin(T*6)*4,2)
+
  g.restore()
  if(c.mood&&c.until>w.clock){oval('#fff0ca',0,-36,9,7);g.fillStyle='#a8422c';g.font='10px Georgia';g.fillText(c.mood,-4,-33)}
 }
@@ -224,15 +355,31 @@ function draw(canvas,t,frac=0,placing=false){
  T=w.reduced?0:t;g=canvas.getContext('2d')
  let k=[w.seed,!!w.bank,Math.floor(w.clock/1800),!!village()].join(':')
  if(k!=key){land();key=k}
- let raining=w.sky=='Rain'||(w.sky!=='Sunset'&&w.sky!=='Night'&&w.weather&&w.clock%420>348)
- dusk=w.sky=='Night'?.68:w.sky=='Rain'?.59:w.sky=='Sunset'?0:Math.max(0,-Math.cos((w.clock/600-.15)*6.283))*.68
- if(raining)dusk=Math.max(.45,dusk)
+ let raining=rainNow(),d=w.clock%600
+ dusk=w.sky=='Night'?.64:raining?.48:w.sky=='Sunset'?.09:w.sky=='Day'?0:Math.min(.66,Math.max(0,(d-415)/130),Math.max(0,(600-d)/50))
+ let daylight=w.sky=='Day'||(!raining&&(!w.sky||w.sky=='Auto')&&d<382)
+ if(document.body.style){
+  document.body.style.setProperty('--weatherFilter',daylight?'grayscale(1) brightness(1.55)':raining?'grayscale(1)':'none')
+  document.body.style.setProperty('--sky',daylight?'#5cb7f071':raining?'#40689866':'transparent')
+  document.body.style.setProperty('--haze',daylight?'#aeebff36':'transparent')
+ }
+ if(typeof mode!='undefined'&&mode=='strip')return drawStrip(canvas,frac)
+ if(canvas.width!==W*2){canvas.width=W*2;canvas.height=H*2}
  if(document.body.style)document.body.style.setProperty('--shade',String(dusk*1.31))
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height)
  g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
  if(watch>=0&&w.people[watch]){let [a,b]=position(w.people[watch],watch,frac);panX=(492-a)*zoom;panY=(332-b)*zoom}
  g.translate(492+panX,332+panY);g.scale(zoom,zoom);g.translate(-492,-332)
  g.drawImage(ground,0,0,W,H);falls()
+ for(let j=0;j<68;j++){
+  let u=(j*67+T*16)%422,a=828-u,b=262+u*.5+Math.sin(u*.04)*4+(j*7%24)-12
+  if([42,210,378].some(m=>Math.abs(m-u)<23))continue
+  line('#ccfff099',a,b,a-4-j%6,b+2+j%6*.5,1)
+  if(raining){
+   let r=(T*12+j*2.1)%9
+   g.strokeStyle='#ceeeff99';g.lineWidth=.8;g.beginPath();g.ellipse(a,b,r,r*.42,0,0,7);g.stroke()
+  }
+ }
  let queue=[],lights=[]
  function put(a,b,fn,z=0){queue.push([b+z,()=>at(a,b,fn)])}
  for(let i of cells){
@@ -244,13 +391,13 @@ function draw(canvas,t,frac=0,placing=false){
   if(h){
    put(a,b,()=>building(h))
    if(h.decor==2)lights.push([a+18,b-27])
-   if(![2,3,13].includes(h.k)&&!h.left){
+   if(![2,3,13].includes(h.k)&&!h.left&&(!plans[h.k][4]||active(h))){
     let windows=({1:[[-18,-19],[9,-35]],10:[[-15,-34],[10,-15],[4,-49]],14:[[-8,-13]],9:[[-12,-25],[13,-26]],7:[[-19,-15],[18,-11]],6:[[-3,-31]],8:[[-22,-23],[20,-20]]})[h.k]||[[-11,-20],[12,-21]]
     windows.forEach(([u,v])=>lights.push([a+u,b+v]))
    }
    continue
   }
-  if(i==60){put(a,b,()=>{if(village()){stamp('places',15,0,6,48);halo(0,-26,24,'#6ffffc91')}else{plant(13,0,5,47);smoke(0,-22);halo(0,-16,32,'#ffab2966')}});lights.push([a,b-17]);continue}
+  if(i==60){put(a,b,()=>{if(village()&&!w.routines){stamp('places',15,0,6,48);halo(0,-26,24,'#6ffffc91')}else{plant(13,0,5,47);smoke(0,-22);halo(0,-16,32,'#ffab2966')}});lights.push([a,b-17]);continue}
   if(i==49||i==71){put(a,b,()=>plant(i==49?14:12,0,6,37));continue}
   if(placing&&plots().includes(i)){diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
   if(w.bank&&x(i)==10&&y(i)>0&&y(i)<10)continue
@@ -259,11 +406,30 @@ function draw(canvas,t,frac=0,placing=false){
    let size=(x(i)+y(i)>12?45:76)+R(31)
    if(i==109||i==117||i==119||i==120)size=30
    if(!wild(i))size=48
-   if(wild(i)&&x(i)+y(i)<10)put(a-16,b-8,()=>plant(1,0,0,95))
+   if(wild(i)&&x(i)+y(i)<10){
+    put(a-16,b-8,()=>plant(1,0,0,Math.min(b+4,94)))
+    put(a+20,b+7,()=>plant(5,0,0,56))
+    size=Math.min(size,b)
+   }
    put(a,b,()=>{oval('#25392161',3,1,size*.32,8);g.rotate(Math.sin(T*1.2+i)*.019);plant(n,0,5,size)})
   }else if(plots().includes(i)){
    let id=pick([8,9,10,8]);put(a+10,b,()=>plant(id,0,0,24))
   }
+ }
+ if(w.sessions.length){
+  put(529,336,()=>{plant(15,0,0,56);halo(-5,-39,18,'#ffd77798')})
+  lights.push([524,297])
+ }
+ // A shared herb garden beside the fountain path.
+ if(village()&&!house(79)&&!placing){
+  put(282,328,()=>{
+   for(let j=0;j<3;j++){
+    let u=j*13
+    line('#653623',u-21,u*.5,u+5,u*.5-13,10)
+    line('#bf8045',u-21,u*.5-2,u+5,u*.5-15,8)
+    for(let n=0;n<4;n++)plant(j==1?10:8,u-20+n*7,u*.5-n*3.5,14)
+   }
+  })
  }
  for(let i of [27,57,62,93]){
   let [a,b]=xy(i);put(a-14,b+10,()=>plant(15,0,0,44));lights.push([a-20,b-25])
@@ -278,8 +444,16 @@ function draw(canvas,t,frac=0,placing=false){
   put(a,b,()=>citizen(c,id),id===watch?80:12)
  }
  for(let j=0;j<3;j++){
-  let v=Math.sin(T*.34+j)*38
-  put(492+v+(j-1)*110,330+(j-1)*55+v*.5,()=>stamp('folk',12+j,0,Math.sin(T*6)*1.4,21))
+  let v=Math.sin(T*.34+j)*33,pet=w.pet
+  let [a,b]=[[361+v,347-v*.5],[489+v,311+v*.5],[620+v,327+v*.5]][j]
+  if(pet?.kind==j&&pet.end>w.clock&&w.people[pet.id]?.at===60){
+   ;[a,b]=position(w.people[pet.id],pet.id,frac);a-=14;b+=4
+  }
+  put(a,b,()=>{if(Math.cos(T*.34+j)<0)g.scale(-1,1);stamp('folk',12+j,0,Math.sin(T*6)*1.4,21)})
+ }
+ if(!raining&&dusk<.3)for(let j=0;j<4;j++){
+  let a=(T*27+j*34)%1100-55,b=104+Math.sin(T*.8+j)*13+j*10
+  for(let dir of [-1,1])line('#493432',a,b,a+dir*5,b+3*Math.sin(T*9+j),1.6)
  }
  if(era()>1){
   let phase=T%32,v=phase<16?phase:32-phase,dir=phase<16?1:-1
@@ -294,9 +468,9 @@ function draw(canvas,t,frac=0,placing=false){
   }
  }
  queue.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())
- if(dusk>0){
+ if(dusk>.13){
   g.globalCompositeOperation='source-atop';g.globalAlpha=dusk;box('#0a1e47',0,0,W,H);g.globalAlpha=1
-  for(let [a,b] of lights){halo(a,b,19,'#ff722764');halo(a,b,7,'#ffb540bd');box('#ffe5a2',a-1,b-2,2,4);halo(a+2,b+22,14,'#ffc75d33')}
+  for(let [a,b] of lights){halo(a,b,31,'#ff722764');halo(a,b,7,'#ffb540bd');box('#ffe5a2',a-1,b-2,2,4);halo(a+2,b+22,29,'#ffc75d50')}
   g.globalCompositeOperation='source-over'
  }
  seed=9
@@ -305,5 +479,45 @@ function draw(canvas,t,frac=0,placing=false){
   if(Math.abs(a-492)+1.85*Math.abs(b-304)>471)continue
   if(raining)line('#d7f2ff77',a-b%13*.3,b,a-b%13*.3-4,b+9+R(8),.8)
   else oval(dusk>.22?'#fff38e':'#ffdfc1',a+Math.sin(T+j)*8,b,1.5,.9)
+ }
+}
+// A linear street view of the same settlement, with house anchors and a shared depot.
+function drawStrip(canvas,f){
+ if(canvas.width!==1720){canvas.width=1720;canvas.height=348}
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,860,174)
+ let points=[41,111,181,251,321,467,537,607,677,747,817]
+ let selected=w.houses
+ if(w.houses.length>11)selected=w.houses.slice().sort((a,b)=>a.i-b.i)
+
+ let street=new Map(selected.slice(0,11).map((h,i)=>[h.i,points[i]]))
+ seed=w.seed
+ for(let i=0;i<860;i+=4){
+  let v=96+6*Math.sin(i*.03)
+  box('#415135',i,v,5,64);box('#87a545',i,v,5,44);box('#c39b60',i,119,5,15)
+  for(let j=0;j<6;j++)box(pick(['#ffdc8c','#65432f65']),i,119+R(15),4,1)
+  if(i%36===0)plant(i%72?1:5,i,102,53+R(46))
+ }
+ box('#208698',367,89,51,64)
+ for(let j=0;j<22;j++)box('#86e3d6',368+j*11%43,89+(j*9+T*12)%62,7,1)
+ for(let i=353;i<436;i+=6){box('#563931',i,115,6,18);box('#ddab6d',i,115,5,15)}
+ for(let [i,a] of street)at(a,110,()=>building(house(i)))
+ plant(13,394,111,42)
+ for(let a of [76,286,506,716])plant(15,a,120,41)
+ let anchor=i=>street.get(i)??(i===60?394:40+x(i)*74+y(i)*5)
+ let seen=new Set()
+ for(let [id,c] of w.people.entries()){
+  let back=c.task=='Returning',dest=back?60:c.site??60
+  let to=anchor(dest),from=anchor(c.origin??(back?c.site:60))
+  let n=c.route.length,u=n?1-(n-f)/Math.max(n,c.distance||0):1
+  let a=(c.task=='Resting'&&!c.breakTime?anchor(c.at):from+(to-from)*u)+Math.cos(id*2.4)*19
+  let cell=Math.round(a/15)
+  if(seen.has(cell))continue
+  seen.add(cell);at(a,125+id%3*4,()=>citizen(c,id))
+ }
+ stamp('folk',12,440+Math.sin(T*.6)*42,134,22)
+ if(dusk){
+  g.globalCompositeOperation='source-atop';g.globalAlpha=dusk;box('#111d45',0,0,860,174);g.globalAlpha=1
+  for(let a of [...street.values(),394])halo(a,92,25,'#ffb453c9')
+  g.globalCompositeOperation='source-over'
  }
 }

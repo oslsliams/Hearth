@@ -54,3 +54,19 @@ aside h2:before{content:"✥ ";color:#a65428}
 #title h1{max-width:255px}#guide button+button{margin-left:3px}
 #tools button{padding-inline:9px}
 @media(max-width:1000px){#title h1{max-width:145px}#tools button{padding-inline:5px}}
+main:before{filter:var(--weatherFilter,none);box-shadow:inset 0 0 0 100vmax var(--haze);transition:filter .5s}
+body.strip main{background:none}
+body.strip #scene,body.browser.strip #scene{inset:0;max-width:none}
+body.strip canvas,body.browser.strip canvas{width:100%;height:auto;bottom:0}
+body.strip #ribbon{left:0;right:0;top:auto;bottom:0;height:20%;padding:7px 86px 0 15px;text-align:left;background:#251b27f7;border-top:2px solid #d5a366;color:#ffe0a6;font:bold 13px Georgia;white-space:nowrap;overflow:hidden}
+body.strip #tools{z-index:4}
+#stats{width:130px}
+#stats button{padding:4px 6px;font-size:12px}
+
+.open #scene{right:348px;left:100px}
+body.strip #ribbon{font-size:clamp(9px,1.45vw,14px)}
+
+main:after{background:linear-gradient(#091a36a6,transparent 31%,transparent 70%,#131936bb),linear-gradient(var(--sky),var(--sky)),rgba(9,22,57,var(--shade,0))}
+#stats{max-height:calc(100vh - 190px)}
+@media(max-width:800px){.open #stats{display:none}.open #scene{left:0}}
+body.strip #ribbon{padding-right:125px;text-overflow:ellipsis}
