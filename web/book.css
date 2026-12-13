@@ -45,3 +45,8 @@ aside h2:before{content:"✥ ";color:#a65428}
 #stats{width:100px;gap:0}#stats span{font-size:12px}#guide{width:177px;font-size:13px}h1{max-width:174px}}
 @media(max-height:690px){#stats span{font-size:12px;padding:0}#stats{gap:0}#guide{bottom:78px;padding:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#stats{width:143px}
+#stats span{gap:4px;font-size:13px}
+#stats b{font: bold 13px Georgia}
+@media(max-width:1000px){#stats{width:125px}#stats span,#stats b{font-size:12px}}
+@media(max-height:650px){#guide{max-height:150px;overflow:auto}#stats{max-height:calc(100vh - 332px);overflow:auto}}

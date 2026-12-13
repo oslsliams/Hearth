@@ -8,7 +8,10 @@ const card=s=>'<div class="card">'+s+'</div>'
 const input=(id,v='',p='Name')=>'<input id="'+id+'" maxlength="55" placeholder="'+p+'" value="'+esc(v)+'">'
 function notice(s){clearTimeout(flash);$('#notice').hidden=false;$('#notice').textContent=s;flash=setTimeout(()=>$('#notice').hidden=true,3400)}
 function send(s){native?.postMessage(String(s))}
-function read(k){try{let a=JSON.parse(localStorage.getItem(k));if(valid(a))return a}catch{}}
+function read(k){try{let a=JSON.parse(localStorage.getItem(k));if(valid(a)){
+ if(a.v===1&&!localStorage.getItem(k+'-original-v1'))localStorage.setItem(k+'-original-v1',JSON.stringify(a))
+ return migrate(a)
+}}catch{}}
 function save(){
  try{
   let k='hearth'+slot;w.stamp=Date.now()
@@ -32,13 +35,15 @@ function timerText(){
  return (w.timer.rest?'Break ':'Focus ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
 function resetCamera(){panX=panY=0;zoom=1;watch=-1;observing=false}
+const portraits=[]
 function portrait(i){
+ if(portraits[i%12])return portraits[i%12]
  if(!sheets.folk)return ''
  let prev=g,c=surface(128,128);g=c.getContext('2d');stamp('folk',i%12,64,128,128);g=prev
- return '<img alt="" class="portrait" src="'+c.toDataURL()+'">'
+ return portraits[i%12]='<img alt="" class="portrait" src="'+c.toDataURL()+'">'
 }
 function topbar(){
- let name=esc(w.name),info=(village()?'Medieval village':'Founding camp')+' · Day '+(1+Math.floor(w.clock/600))+' · '+['Spring','Summer','Autumn','Winter'][Math.floor(w.clock/1800)%4]
+ let name=esc(w.name),info=eras[era()]+' · Day '+(1+Math.floor(w.clock/600))+' · '+['Spring','Summer','Autumn','Winter'][Math.floor(w.clock/1800)%4]
  $('#title').innerHTML='<svg class="seal" viewBox="0 0 48 52"><path fill="#47283a" d="M24 1L45 11V35L24 51 3 35V11Z"/><path fill="#b95a38" d="M24 7Q27 17 34 21L37 30Q36 40 24 43Q7 39 12 24L18 16V25Z"/><path fill="#ffd279" d="M16 32L24 24 32 32H29V38H25V33H22V38H18V32Z"/></svg><div><h1>'+name+'</h1><small>'+info+'</small></div>'
  $('#stats').innerHTML=goods.map((s,i)=>'<span><i>'+['▰','◆','❧','◉','✧','▤','♧','◒','◓','✦'][i]+'</i>'+s+' <b>'+w.stock[i]+'</b></span>').join('')+'<span><i>⌂</i>Homes <b>'+w.people.length+'/'+beds()+'</b></span>'
  $('#ribbon').innerHTML=mode=='strip'?'<h2>'+name+'</h2>'+info+'<br>'+w.people.length+' residents · '+w.stock[0]+' wood · '+w.stock[2]+' food':''
@@ -55,29 +60,37 @@ function thumb(k){
  let img=document.createElement('canvas');img.width=100;img.height=114
  let prev=g;g=img.getContext('2d');at(50,95,()=>building({k,level:1}));g=prev;return thumbnails[k]='<img alt="" src="'+img.toDataURL()+'">'
 }
-function listPeople(){return w.people.map((c,i)=>card(portrait(i)+btn('see'+i,esc(c.name))+' '+c.job+'<br><small>'+c.trait+' · '+c.task+'</small>')).join('')}
+function listPeople(){return w.people.map((c,i)=>({c,i})).sort((a,b)=>Number(!!b.c.favorite)-Number(!!a.c.favorite)).map(({c,i})=>card((c.favorite?'★ ':'')+portrait(i)+btn('see'+i,esc(c.name))+' '+c.job+'<br><small>'+c.trait+' · '+c.task+'</small>')).join('')}
 function body(){
  switch(tab){
  case 'Name':return input('name',w.name)+btn('named','Settle here','gold')
- case 'Build':return '<small>Choose a building, then a meadow plot. Construction uses shared supplies.</small>'+plans.map((p,i)=>btn('buy'+i,thumb(i)+'<div>'+p[0]+'<br><small>'+p[1]+' wood · '+p[2]+' stone<br>'+p[3]+'</small>'+(p[7]!=null&&!w.tech.includes(p[7])?'<br><b>Needs '+studies[p[7]][0]+'</b>':'')+'</div>','item',!allowed(i))).join('')
+ case 'Build':return '<small>Choose a building, then a meadow plot. Construction uses shared supplies.</small>'+plans.map((p,i)=>([0,15,18,21,24].includes(i)?'<h3>'+({0:'Village',15:'Renaissance',18:'Industrial',21:'Modern',24:'Garden age'})[i]+'</h3>':'')+btn('buy'+i,thumb(i)+'<div>'+p[0]+'<br><small>'+p[1]+' wood · '+p[2]+' stone<br>'+p[3]+'</small>'+(p[7]!=null&&!w.tech.includes(p[7])?'<br><b>Needs '+studies[p[7]][0]+'</b>':'')+'</div>','item',!allowed(i))).join('')
  case 'People':return listPeople()
  case 'Resident':{
   let c=w.people[who],f=Object.keys(c.friend).sort((a,b)=>c.friend[b]-c.friend[a])[0]
-  return portrait(who)+btn('follow','Follow','gold')+input('person',c.name)+btn('rename','Rename')+card(c.trait+' · '+c.job+'<p id="job"></p>Favorite company · '+(f?esc(w.people[f].name):'Meeting neighbors'))+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
+  return portrait(who)+btn('follow','Follow','gold')+btn('favorite',c.favorite?'★ Pinned':'☆ Pin')+input('person',c.name)+btn('rename','Rename')+card(c.trait+' · '+c.job+'<p id="job"></p>Favorite company · '+(f?esc(w.people[f].name):'Meeting neighbors'))+card(c.memories.slice(-3).reverse().map(esc).join('<br>'))+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
  }
  case 'Property':{
   let h=house(lot),p=plans[h.k]
-  return thumb(h.k)+input('property',h.name||p[0])+btn('retitle','Rename')+card(p[0]+' · Level '+h.level+'<br>'+p[3]+'<p id="progress"></p>')+(h.left?(h.k==12?btn('spark','Spend 1 spark • 30 work','',!w.stock[9]):''):h.level==1?btn('upgrade','Upgrade • 25 wood + 5 coins','',w.stock[0]<25||w.stock[3]<5):'')+btn('remove','Dismantle')
+  return thumb(h.k)+input('property',h.name||p[0])+btn('retitle','Rename')+card(p[0]+' · Level '+h.level+'<br>'+p[3]+'<p id="progress"></p>')+(h.left?(great(h.k)?btn('spark','Spend 1 spark • 30 work','',!w.stock[9]):''):h.level==1?btn('upgrade','Upgrade • 25 wood + 5 coins','',w.stock[0]<25||w.stock[3]<5):'')+btn('remove','Dismantle')
  }
  case 'Dismantle':return '<p>Remove this building and recover half the original wood? Existing residents stay.</p>'+btn('confirmRemove','Remove','gold')+btn('Property','Keep')
- case 'Study':return '<p>Earn 2 lore each minute. Build a library for faster research.</p>'+studies.map(([n,c,d,r],i)=>card('<b>'+n+'</b><br>'+d+'<br>'+(w.tech.includes(i)?'Learned':r!=null&&!w.tech.includes(r)?'Requires '+studies[r][0]:btn('learn'+i,c+' lore','',w.stock[4]<c)))).join('')+'<p>The observatory is a Great Work. Builders finish it over time. Focus sparks can speed it up.</p>'
- case 'Journal':return w.log.map(s=>card(esc(s))).join('')
+ case 'Study':return '<p>Earn 2 lore each minute. Build a library for faster research.</p>'+studies.map(([n,c,d,r],i)=>card('<b>'+n+'</b><br>'+d+'<br>'+(w.tech.includes(i)?'Learned':blocked(i)?'Requires a village and '+plans[gates[i-4]][0]:r!=null&&!w.tech.includes(r)?'Requires '+studies[r][0]:btn('learn'+i,c+' lore','',w.stock[4]<c)))).join('')+'<p>The observatory is a Great Work. Builders finish it over time. Focus sparks can speed it up.</p>'
+ case 'Journal':return '<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
  case 'Focus':return (w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+btn('del'+i,'×','close'))).join('')
  case 'Options':return card('Light & weather<br>'+['Auto','Sunset','Night','Rain'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
  case 'Reset':return '<p>Start over in slot '+slot+'?</p>'+btn('resetNow','Start over')+btn('Options','Cancel')
- case 'Economy':return '<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to 30 people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
+ case 'Economy':return '<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to '+capacity()+' people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
  default:return ''
  }
+}
+function outputStatus(h){
+ if(h.left)return h.left+' work left'
+ let p=plans[h.k],reasons=Object.entries(p[5]||{}).filter(([k,n])=>n>w.stock[k]).map(([k,n])=>'Needs '+(n-w.stock[k])+' more '+goods[k])
+ if(reasons.length)return reasons.join(' · ')
+ if(p[4]&&!available(p))return 'Output storage full'
+ let active=w.people.filter(c=>c.site==h.i&&['Working','Outbound'].includes(c.task))
+ return active.length?'On duty · '+active.map(c=>c.name).join(', '):p[4]?'Ready for a worker':'Complete'
 }
 function refresh(){
  draw(canvas,w.clock+frac,frac,choice>=0)
@@ -94,7 +107,7 @@ function refresh(){
 function live(){
  if($('#clock'))$('#clock').textContent=timerText()
  if($('#job')){let c=w.people[who];$('#job').textContent=c.task+' · '+c.deliveries+' trips'}
- if($('#progress'))$('#progress').textContent=house(lot)?.left?house(lot).left+' work left':'Complete'
+ if($('#progress'))$('#progress').textContent=house(lot)?outputStatus(house(lot)):''
 }
 function show(t=''){choice=-1;tab=t;panel.scrollTop=0;refresh()}
 window.hostMode=(m,p)=>{if(mode!=m)resetCamera();mode=m;pin=p;document.body.className=(native?'':'browser ')+(m=='town'?'':'compact '+m);show()}
@@ -126,6 +139,7 @@ document.addEventListener('click',e=>{
  case 'in':zoom=Math.min(2.8,zoom+.4);break
  case 'out':zoom=Math.max(1,zoom-.4);if(zoom==1)resetCamera();break
  case 'observe':observing=!observing;show();break
+ case 'favorite':w.people[who].favorite=!w.people[who].favorite;break
  case 'follow':watch=who;zoom=2.1;observing=true;show();break
  case 'home':resetCamera();break
  case 'pause':w.paused=!w.paused;break
@@ -151,7 +165,7 @@ document.addEventListener('click',e=>{
  case 'rain':w.weather=!w.weather;break
  case 'fps':w.fps=w.fps==60?15:w.fps*2;break
  case 'save':if(save())notice('Village saved');break
- case 'photo':{let url=canvas.toDataURL();native?send(url):download(url,'Hearth.png');break}
+ case 'photo':{draw(canvas,w.clock+frac,frac,false);let url=canvas.toDataURL();native?send(url):download(url,'Hearth.png');break}
  case 'export':{let data=JSON.stringify(w);native?send('json'+data):download('data:application/json;charset=utf-8,'+encodeURIComponent(data),'Hearth.json');break}
  case 'import':if(native)send('import');else {let f=$('#file');f.onchange=async()=>{if(f.files[0])receive(await f.files[0].text())};f.click()}return
  case 'resetNow':resetCamera();w=fresh();key='';show();break
@@ -160,7 +174,7 @@ document.addEventListener('click',e=>{
  }
  save();refresh()
 })
-window.receive=s=>{try{let a=JSON.parse(s);if(!valid(a))throw Error();resetCamera();w=a;choice=-1;key='';offline(Date.now());show();save();notice('Village imported')}catch{notice('Could not read that village')}}
+window.receive=s=>{try{let a=JSON.parse(s);if(!valid(a))throw Error();resetCamera();w=migrate(a);choice=-1;key='';offline(Date.now());show();save();notice('Village imported')}catch{notice('Could not read that village')}}
 let dragStart=null,moved=false
 canvas.onpointerdown=e=>{moved=false;if(zoom>1&&mode=='town'){dragStart=[e.clientX,e.clientY,panX,panY];canvas.setPointerCapture(e.pointerId)}}
 canvas.onpointermove=e=>{
@@ -202,7 +216,7 @@ function render(ms){
 }
 try{loadSlot(Number(localStorage.getItem('slot'))||1)}catch{notice('Storage unavailable')}
 loadArt();hostMode('town',true);send('ready');draw(canvas,0)
-setInterval(()=>{tick();if(performance.now()-frame>500)draw(canvas,w.clock+frac,frac,choice>=0);topbar();live();if(['Build','Study','People','Journal','Economy'].includes(tab)&&!panel.matches(':hover'))refresh()},1000)
+setInterval(()=>{tick();if(!document.hidden&&performance.now()-frame>500)draw(canvas,w.clock+frac,frac,choice>=0);topbar();live();if(['Build','Study','People','Journal','Economy'].includes(tab)&&!panel.matches(':hover')&&tab!='People')refresh()},1000)
 setInterval(save,10000);window.addEventListener('pagehide',save);requestAnimationFrame(render)
 if(window.hearth){
  document.body.style.setProperty('--drag','drag')

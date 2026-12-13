@@ -19,33 +19,73 @@ const plans=[
  ['Tent',10,0,'Room for 2 neighbors']
 ]
 const studies=[['Joinery',8,'Sawmill & library'],['Harvest',10,'Windmill, bakery & market'],['Town charter',24,'Cottages & guildhall',0],['Star charts',45,'Observatory',2]]
+const eras=['Founding camp','Medieval village','Renaissance town','Industrial city','Modern city','Garden age']
+const great=k=>[12,15,19,23,26].includes(k)
+const era=()=>w.tech.includes(7)?5:w.tech.includes(6)?4:w.tech.includes(5)?3:w.tech.includes(4)?2:village()?1:0
+const capacity=()=>[30,30,40,55,75,100][era()]
+const gates=[9,15,19,23]
+const blocked=i=>i>=4&&(!village()||!built(gates[i-4]))
+studies.push(['Humanism',48,'University, merchants & glasshouses',2],['Steam power',65,'Foundry, rail & terraces',4],['Public transit',85,'Cafés, apartments & museum',5],['Living cities',110,'Sky farms, solar labs & floating gardens',6])
+plans.push(
+ ['University',75,60,'3 coins → 12 lore','Professor',{3:3},{4:12},4],
+ ['Merchant house',45,35,'2 planks → 10 coins','Merchant',{5:2},{3:10},4],
+ ['Glasshouse',40,30,'Grow 8 food','Botanist',{}, {2:8},4],
+ ['Foundry',70,55,'3 stone → 7 planks','Toolmaker',{1:3},{5:7},5],
+ ['Central station',90,75,'2 planks → 14 coins','Conductor',{5:2},{3:14},5],
+ ['Brick terrace',60,50,'Room for 10 neighbors',null,null,null,5],
+ ['Corner café',50,45,'1 bread → 10 coins','Barista',{8:1},{3:10},6],
+ ['Apartments',85,60,'Room for 18 neighbors',null,null,null,6],
+ ['City museum',100,90,'4 coins → 16 lore','Curator',{3:4},{4:16},6],
+ ['Sky farm',80,65,'Harvest 18 food & 6 grain','Grower',{}, {2:18,6:6},7],
+ ['Solar lab',105,90,'4 lore → 15 coins','Engineer',{4:4},{3:15},7],
+ ['Cloud gardens',115,105,'3 coins → 18 food & 10 lore','Ecologist',{3:3},{2:18,4:10},7])
+function memory(c,msg){
+ c.memories??=[];c.memories.push('Day '+(1+Math.floor(w.clock/600))+' · '+msg)
+ if(c.memories.length>12)c.memories.splice(1,1)
+}
+function migrate(a){
+ if(a.v===1){
+  a.v=2;a.people.forEach((c,i)=>{c.memories=[i<3?'Founding settler':'Resident of the original village']})
+  a.milestones=a.log.filter(l=>/completed|Discovered|village at last/.test(l))
+ }
+ return a
+}
 const cells=Array.from({length:121},(_,i)=>i), x=i=>i%11,y=i=>Math.floor(i/11)
 const water=i=>x(i)==8&&y(i)!=5&&y(i)!=1&&y(i)!=9
 const wild=i=>x(i)==0||x(i)==10||y(i)==0||y(i)==10
 const lots=cells.filter(i=>!wild(i)&&!water(i)&&x(i)!=8&&x(i)!=5&&y(i)!=5&&(x(i)%2==0||x(i)==9&&(y(i)==1||y(i)==9)))
 const traits=['Curious','Sociable','Steady','Quiet','Inventive','Cheerful']
 function person(i){
- return {name:'Rowan Mira Finn Iris Luis Nell Maia Jasper Orla Remy Ash Kai Lily Tomas Ivy Pio Alma River Theo Rue Flora Ada Leo Olive Bay Jo Hazel Kit Faye Luca'.split(' ')[i],trait:traits[i%6],at:60,route:[],work:0,job:'Settler',task:'Resting',deliveries:0,friend:{},prefer:-1}
+ return {memories:[i<3?'Founding settler':'Joined the settlement'],name:'Rowan Mira Finn Iris Luis Nell Maia Jasper Orla Remy Ash Kai Lily Tomas Ivy Pio Alma River Theo Rue Flora Ada Leo Olive Bay Jo Hazel Kit Faye Luca'.split(' ')[i]||['June','Nico','Luz','Vera','Noel','Kira','Milo'][i%7]+' '+['Pine','Bell','Frost','Ash','Fern','Oaks','Reed','Rye','Dawn','Lake'][Math.floor((i-30)/7)],trait:traits[i%6],at:60,route:[],work:0,job:'Settler',task:'Resting',deliveries:0,friend:{},prefer:-1}
 }
-function fresh(){return {v:1,name:'Willowbend',seed:Math.floor(Math.random()*50000),clock:0,stock:[85,32,36,0,0,0,0,0,0,0],people:[0,1,2].map(person),houses:[48,70].map(i=>({i,k:14,left:0,level:1})),tech:[],log:['Day 1 · Three friends lit the first fire.'],tasks:[],sessions:[],tutorial:true,volume:0,fps:30,weather:true,stamp:Date.now(),speed:1}}
+function fresh(){return {v:2,milestones:[],name:'Willowbend',seed:Math.floor(Math.random()*50000),clock:0,stock:[85,32,36,0,0,0,0,0,0,0],people:[0,1,2].map(person),houses:[48,70].map(i=>({i,k:14,left:0,level:1})),tech:[],log:['Day 1 · Three friends lit the first fire.'],tasks:[],sessions:[],tutorial:true,volume:0,fps:30,weather:true,stamp:Date.now(),speed:1}}
 let w=fresh()
 function log(s){w.log.unshift('Day '+(1+Math.floor(w.clock/600))+' · '+s);w.log.length=Math.min(180,w.log.length)}
 const house=i=>w.houses.find(h=>h.i==i),built=k=>w.houses.some(h=>!h.left&&h.k==k)
-const beds=()=>w.houses.reduce((a,h)=>a+(h.left?0:({1:3,10:6,14:2}[h.k]||0)*h.level),0)
+const beds=()=>w.houses.reduce((a,h)=>a+(h.left?0:({1:3,10:6,14:2,20:10,22:18}[h.k]||0)*h.level),0)
 const limit=()=>120+w.houses.reduce((a,h)=>a+(h.k==4&&!h.left?150*h.level:0),0)
 const village=()=>w.founded||(built(1)&&built(2)&&built(0))
 function learn(i){
  let t=studies[i]
- if(!t||w.tech.includes(i)||w.stock[4]<t[1]||(t[3]!=null&&!w.tech.includes(t[3])))return false
- w.stock[4]-=t[1];w.tech.push(i);log('Discovered '+t[0]);return true
+ if(!t||blocked(i)||w.tech.includes(i)||w.stock[4]<t[1]||(t[3]!=null&&!w.tech.includes(t[3])))return false
+ w.stock[4]-=t[1];w.tech.push(i);log('Discovered '+t[0]);w.milestones.push(w.log[0]);return true
 }
 function allowed(k){let p=plans[k];return p&&(p[7]==null||w.tech.includes(p[7]))&&w.stock[0]>=p[1]&&w.stock[1]>=p[2]&&(k!=10||w.stock[5]>=5)}
 function build(i,k){
  if(!lots.includes(i)||house(i)||!allowed(k))return false
  w.stock[0]-=plans[k][1];w.stock[1]-=plans[k][2];if(k==10)w.stock[5]-=5
- w.houses.push({k,i,left:k==12?180:10,total:k==12?180:10,level:1});return true
+ w.houses.push({k,i,left:great(k)?180:10,total:great(k)?180:10,level:1});return true
 }
+// Routes are immutable in the cache. Each citizen consumes a private copy.
+let previousWorld=null,lastLayout='',routes=new Map()
 function route(a,b){
+ let layout=w.houses.map(h=>h.i).join(',')
+ if(w!==previousWorld||lastLayout!==layout){previousWorld=w;lastLayout=layout;routes.clear()}
+ let k=a*121+b
+ if(!routes.has(k))routes.set(k,findRoute(a,b))
+ return routes.get(k).slice()
+}
+function findRoute(a,b){
  let q=[a],prev={[a]:-1}
  for(let i=0;i<q.length;i++){
   let n=q[i]
@@ -59,9 +99,17 @@ function route(a,b){
 function add(k,n){w.stock[k]=Math.min(limit(),w.stock[k]+n)}
 function available(p){return Object.entries(p[5]).every(([k,n])=>w.stock[k]>=n)&&Object.keys(p[6]).some(k=>w.stock[k]<limit())}
 function assign(c,id){
- let sites=w.houses.filter(h=>h.left>0),h=sites[id%sites.length]
+ let sites=w.houses.filter(h=>h.left>0),h=id<Math.max(3,sites.length*3)?sites[id%sites.length]:null
  let list=w.houses.filter(h=>!h.left&&plans[h.k][4]&&available(plans[h.k]))
- if(!h&&list.length)h=list.find(h=>h.k==c.prefer)||list[(id+c.deliveries)%list.length]
+ if(!h&&list.length){
+  let favored=[9,8,5,13,12,2][id%6]
+  h=list.find(h=>h.k==c.prefer)||(c.deliveries%3===1&&list.find(h=>h.k==favored))||list[(id+c.deliveries)%list.length]
+  if(id>2&&id%3==1&&w.people.some(o=>o!==c&&o.site==h.i&&o.task!='Returning'))h=null
+ }
+ if(!sites.length&&c.deliveries>0&&(c.deliveries+id)%(c.trait=='Sociable'?4:9)==0){
+  let target=w.houses.find(t=>!t.left&&[8,13,17,21,26].includes(t.k))
+  c.site=target?.i??(id%2?27:93);c.task='Visiting';c.route=route(c.at,c.site);c.work=3;c.job=target?'Visiting '+plans[target.k][0]:'Taking a walk';c.kind=-2;return
+ }
  let fallback=(id+c.deliveries)%4
  // Maintain a route to basic resources even with a continuously busy mill.
  if(!sites.length&&id===0&&Math.min(...w.stock.slice(0,3))<10){
@@ -73,7 +121,7 @@ function assign(c,id){
 }
 function step(){
  w.clock++
- if(w.clock%30==0&&w.people.length<Math.min(30,beds())&&w.stock[2]>=5&&village()){
+ if(w.clock%30==0&&w.people.length<Math.min(capacity(),beds(),w.censusLimit||100)&&w.stock[2]>=5&&village()){
   w.stock[2]-=4;let c=person(w.people.length);w.people.push(c);log(c.name+' settled in '+w.name)
  }
  if(w.clock%90==0){let n=Math.ceil(w.people.length/5),b=Math.min(n,w.stock[8]);w.stock[8]-=b;w.stock[2]=Math.max(0,w.stock[2]-n+b)}
@@ -89,10 +137,17 @@ function step(){
   }
   if(c.task=='Returning'){
    if(c.cargo)for(let [k,n] of Object.entries(c.cargo))add(k,n)
-   c.cargo=null;c.deliveries++;c.task='Resting';c.work=2
+   c.cargo=null;c.deliveries++;c.task='Resting';c.work=(id+c.deliveries)%4
+   if(c.deliveries===1||c.deliveries%100===0)memory(c,'Finished trip '+c.deliveries+' as '+c.job.toLowerCase())
+   if(c.trait=='Sociable')c.work+=2
    let friend=w.people.findIndex(o=>o!=c&&o.at==60)
-   if(friend>=0){c.friend[friend]=(c.friend[friend]||0)+1;if(c.friend[friend]==10)log(c.name+' and '+w.people[friend].name+' became friends.')}
+   if(friend>=0){c.friend[friend]=(c.friend[friend]||0)+1;if(c.friend[friend]==10){let o=w.people[friend];log(c.name+' and '+o.name+' became friends.');memory(c,'Befriended '+o.name);memory(o,'Befriended '+c.name);c.mood='♥';c.until=w.clock+5}}
    continue
+  }
+  if(c.task=='Visiting'){
+   c.mood='♪';c.until=w.clock+2
+   if(c.work-->0)continue
+   c.task='Returning';c.route=route(c.at,60);continue
   }
   let h=house(c.site)
   c.task='Working'
@@ -100,6 +155,8 @@ function step(){
    h.left=Math.max(0,h.left-(c.trait=='Steady'?2:1))
    if(h.left)continue
    log((h.name||plans[h.k][0])+' completed by '+c.name)
+   memory(c,'Completed '+(h.name||plans[h.k][0]))
+   if(great(h.k)){w.milestones.push(w.log[0]);w.party=w.clock+18}
    if(village()&&!w.founded){w.founded=true;log('A medieval village at last!')}
   }else if(++c.work<(c.trait=='Curious'?3:4))continue
   else if(h&&h.k==c.kind&&plans[h.k][4]){
@@ -112,6 +169,15 @@ function step(){
   c.task='Returning';c.route=route(c.at,60)
  }
  if(w.clock%60==0)add(4,2)
+ if(w.clock%600==480&&village()){
+  const event=['First fire','Lantern walk','Printer’s fair','Railway jubilee','Museum night','Festival of gardens'][era()]
+  w.party=w.clock+22;log(event+' • neighbors gathered for supper')
+  w.people.filter(c=>c.at===60||c.trait=='Sociable').forEach(c=>{c.mood='♪';c.until=w.party;memory(c,'Joined the '+event.toLowerCase())})
+ }
+ if(w.clock%25==0&&era()>1){
+  const k=[0,0,16,19,21,25][era()]
+  if(built(k)){add(3,2*era());w.lastTrade=w.clock}
+ }
  if(w.clock%600==0)log(['Apple blossoms opened by the brook.','Fireflies returned to the orchard.','The harvest dance brought everyone together.','Snow dusted the bridge.'][Math.floor(w.clock/1800)%4])
 }
 function advance(n){for(let i=0;i<n;i++)step()}
@@ -121,5 +187,14 @@ function offline(now){
  w.stamp=now
 }
 function focusCheck(now){if(w.timer?.end&&now>=w.timer.end){if(!w.timer.rest){add(9,1);w.sessions.push(now);log('A moment of inspiration.')}w.timer=null;return true}}
-function valid(a){return [1,2,5].includes(a?.speed)&&Number.isInteger(a.seed)&&a.tasks?.every(t=>typeof t?.name=='string')&&a.tech?.every(k=>Number.isInteger(k)&&studies[k])&&a.people?.every(c=>Number.isFinite(c?.work)&&Number.isInteger(c.deliveries)&&(!c.cargo||Object.entries(c.cargo).every(([k,v])=>goods[k]&&Number.isInteger(v)&&v>0)))&&a.houses?.every(h=>Number.isInteger(h?.k)&&[1,2].includes(h?.level))&& a?.v===1&&typeof a.name=='string'&&a.stock?.length===10&&a.stock.every(n=>Number.isFinite(n)&&n>=0)&&a.people?.length>=3&&a.people.length<=30&&a.people.every(c=>cells.includes(c.at)&&Array.isArray(c.route)&&c.route.every(i=>cells.includes(i))&&typeof c.name=='string'&&c.friend)&&Array.isArray(a.houses)&&a.houses.every(h=>lots.includes(h.i)&&plans[h.k]&&h.level>=1&&h.left>=0)&&['log','tasks','tech','sessions'].every(k=>Array.isArray(a[k]))&&Number.isFinite(a.clock)&&Number.isFinite(a.stamp)&&[15,30,60].includes(a.fps)}
+function valid(a){
+ try{
+ if(!a||![1,2].includes(a.v)||!Array.isArray(a.people)||!Array.isArray(a.stock)||!Array.isArray(a.houses)||!Array.isArray(a.log)||a.log.some(t=>typeof t!='string'))return false
+ if(a.v==2&&(!Array.isArray(a.milestones)||a.people.some(c=>!Array.isArray(c.memories))))return false
+ if(new Set(a.houses.map(h=>h.i)).size!==a.houses.length||a.houses.some(h=>!Number.isFinite(h.left)))return false
+ if(a.timer&&![a.timer.left,a.timer.end].some(n=>Number.isFinite(n)&&n>0))return false
+ if(a.people.some(c=>!['Resting','Outbound','Working','Visiting','Returning'].includes(c.task)||typeof c.friend!='object'||Object.keys(c.friend).some(i=>!a.people[i])))return false
+ return [1,2,5].includes(a?.speed)&&Number.isInteger(a.seed)&&a.tasks?.every(t=>typeof t?.name=='string')&&a.tech?.every(k=>Number.isInteger(k)&&studies[k])&&a.people?.every(c=>Number.isFinite(c?.work)&&Number.isInteger(c.deliveries)&&(!c.cargo||Object.entries(c.cargo).every(([k,v])=>goods[k]&&Number.isInteger(v)&&v>0)))&&a.houses?.every(h=>Number.isInteger(h?.k)&&[1,2].includes(h?.level))&& typeof a.name=='string'&&a.stock?.length===10&&a.stock.every(n=>Number.isFinite(n)&&n>=0)&&a.people?.length>=3&&a.people.length<=100&&a.people.every(c=>cells.includes(c.at)&&Array.isArray(c.route)&&c.route.every(i=>cells.includes(i))&&typeof c.name=='string'&&c.friend)&&Array.isArray(a.houses)&&a.houses.every(h=>lots.includes(h.i)&&plans[h.k]&&h.level>=1&&h.left>=0)&&['log','tasks','tech','sessions'].every(k=>Array.isArray(a[k]))&&Number.isFinite(a.clock)&&Number.isFinite(a.stamp)&&[15,30,60].includes(a.fps)
+ }catch{return false}
+}
 

@@ -14,3 +14,16 @@ for(let p of ['Journal','Economy','Study','Options','Build','People','Focus'])sh
 for(let m of ['tiny','strip','island','town'])hostMode(m,false)
 for(let i of [0,400,1900,3601,5402]){w.clock=i;draw(canvas,i,.2,true)}
 'PASS UI logic and drawing smoke tests (mock DOM, canvas and storage)'
+let legacy=fresh();legacy.v=1;legacy.people.forEach(c=>delete c.memories);delete legacy.milestones
+legacy.tasks=[{name:'Biology',done:false}];legacy.sessions=[125]
+legacy.timer={left:76000,rest:false};legacy.name='Founders'
+let original=JSON.stringify(legacy)
+db.hearth3=original;loadSlot(3);save()
+expect(db['hearth3-original-v1']===original&&w.v===2,'pre-migration copy')
+expect(w.timer.left===76000&&w.sessions[0]===125&&w.tasks[0].name==='Biology','personal data survived')
+expect(w.people[0].name==='Rowan'&&w.houses.length===2&&w.stock[0]===85,'founders and resources migrated')
+click('People');click('see0');click('favorite');click('follow');expect(w.people[0].favorite&&watch===0&&zoom>1,'follow')
+click('home');expect(zoom===1&&watch===-1,'camera restored')
+click('Options');click('sky3');expect(w.sky==='Rain','weather')
+click('Journal');click('Study');click('Build')
+'PASS: interface, backup, migration, camera, favorite and weather tests'
