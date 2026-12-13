@@ -1,0 +1,47 @@
+main{background:#28334a;isolation:isolate;border:2px solid #34252a;border-radius:15px}
+main:before,main:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2}
+main:before{background:url(sky.png) center center/cover}
+main:after{background:linear-gradient(#0e152395,transparent 27%,transparent 75%,#161328bb),rgba(9,22,57,var(--shade,0));box-shadow:inset 0 0 85px #1a172d88,inset 0 0 0 2px #d9ad66}
+.compact main:after,.compact main:before{display:none}
+#scene{inset:57px 0 36px;overflow:hidden}
+canvas{width:min(100%,calc((100vh - 93px)*1.482));image-rendering:auto}
+body.compact canvas{width:min(100%,148vh)}
+header{top:14px;left:19px;gap:9px;text-shadow:0 2px 4px #181329,0 0 9px #1c1b29}
+header small{color:#ffefcd}h1{font-size:27px;font-weight:bold}
+.seal{width:43px;height:48px}.seal path{stroke:#ffdb90;stroke-width:1.4}
+#tools{top:20px}button,input,select,footer,#stats,#tools,aside,#guide,#notice,#lens{border-radius:6px}
+button{font:600 14px Georgia;color:#ffedc7;border:1px solid #b48b59;background:linear-gradient(#624233,#382633);box-shadow:inset 0 0 0 2px #321f22,0 2px 2px #28162966;padding:9px 12px;transition:filter .14s,transform .14s}
+button:hover,button.on{background:#704235;filter:brightness(1.2);transform:translateY(-1px)}
+button:active{transform:translateY(1px)}button.gold,button.on{background:linear-gradient(#ffdb84,#d78e3a);color:#3d2318}
+button:focus-visible{outline:3px solid #ffdb82}
+#stats{top:80px;left:18px;width:115px;background:#261c29ea;border:2px ridge #d5a366;box-shadow:0 4px 16px #241c3444;display:grid;padding:7px 9px;gap:3px}
+#stats span{display:flex;align-items:center;gap:6px;background:none;padding:2px;font:14px Georgia;color:#fbe3ba}
+#stats b{margin-left:auto;color:#fff3d4;font-size:15px}
+#stats i{font:normal 15px Georgia;color:#ffc168;width:15px;text-align:center}
+footer,#lens{background:#302029f5;box-shadow:0 4px 14px #180e25a8,inset 0 0 0 2px #4e3430;border:2px ridge #e3ae66;padding:6px;gap:5px}
+footer{bottom:13px}footer button{padding:11px 14px}
+#lens{display:flex;position:absolute;right:17px;bottom:16px;z-index:2}
+#lens button{padding:7px 10px}
+.compact #lens,.compact #guide,.compact aside{display:none}
+#guide,aside,#notice{background:repeating-linear-gradient(87deg,#b3844420 0,transparent 2px,transparent 5px),radial-gradient(ellipse at 50% 18%,#fff0c9,#efd39a 80%,#d0a569);border:4px double #634124;color:#39251b;box-shadow:0 0 0 2px #e1bb76,0 0 0 5px #39252b,0 7px 22px #190e2899}
+aside{top:83px;right:22px;bottom:88px;width:314px;animation:arrive .18s ease-out;font:15px Georgia;line-height:1.42}
+@keyframes arrive{from{opacity:.2;transform:translateX(12px)}}
+#guide{left:20px;bottom:91px;font:15px Georgia;width:220px}
+#guide b,aside b,aside small{color:#613a21}
+#guide b{font: bold 18px Georgia}
+aside small{font:13px Georgia}aside h2{font-weight:bold;border-bottom:3px double #91663c;padding-bottom:10px}
+aside h2:before{content:"✥ ";color:#a65428}
+.item{background:#ffedc06b;color:#362112;box-shadow:none;border:1px solid #b38a53;gap:10px;padding:7px}
+.item:hover{background:#ffecb8;filter:none}button:disabled{opacity:.66}
+.item img,.portrait{width:66px;height:70px;object-fit:contain;filter:drop-shadow(0 3px 2px #713c2233)}
+.portrait{float:left;margin-right:12px}
+.card{border-bottom:1px solid #ae8759;clear:both}input,select{background:#fff3d4;color:#392519;border-color:#8a5b34}
+#notice{top:88px}#ribbon{text-shadow:0 2px 4px #15121f}
+.open #scene{right:292px;left:82px}
+.observing :is(header,footer,#stats,#guide,#tools,aside){display:none}
+.observing #scene{inset:0}.observing canvas{width:min(100%,148vh)}
+.observing #lens{opacity:.15}.observing #lens:hover{opacity:1}
+@media(max-width:1000px){#lens{bottom:84px} .open #lens{display:none}footer button,#tools button{font-size:12px;padding:8px}
+#stats{width:100px;gap:0}#stats span{font-size:12px}#guide{width:177px;font-size:13px}h1{max-width:174px}}
+@media(max-height:690px){#stats span{font-size:12px;padding:0}#stats{gap:0}#guide{bottom:78px;padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

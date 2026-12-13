@@ -3,7 +3,8 @@ set -eu
 cd "$(dirname "$0")"
 A=Hearth.app/Contents
 mkdir -p "$A"/{MacOS,Resources}
-cp web/* "$A/Resources/"
+python3 pack.py
+cp Hearth.html "$A/Resources/index.html"
 cat > "$A/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -11,7 +12,7 @@ cat > "$A/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>org.unseeninteractive.hearth</string>
 <key>CFBundleName</key><string>Hearth</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

@@ -1,6 +1,6 @@
 'use strict'
 const $=s=>document.querySelector(s),canvas=$('#map'),panel=$('aside')
-let previousToolbar='',mode='town',tab='',choice=-1,who=0,lot=0,slot=1,pin=true,flash,ac,last=Date.now(),acc=0,frame=0,frac=0
+let observing=false,previousToolbar='',mode='town',tab='',choice=-1,who=0,lot=0,slot=1,pin=true,flash,ac,last=Date.now(),acc=0,frame=0,frac=0
 const native=window.webkit?.messageHandlers?.host||window.hearth
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const btn=(a,s,c='',off=false)=>'<button data-do="'+a+'" class="'+c+'" '+(off?'disabled':'')+'>'+s+'</button>'
@@ -17,7 +17,7 @@ function save(){
  }catch{notice('Save unavailable • export a backup');return false}
 }
 function loadSlot(i){
- slot=i;let k='hearth'+slot,a=read(k),backup=!a&&read(k+'bak')
+ resetCamera();slot=i;let k='hearth'+slot,a=read(k),backup=!a&&read(k+'bak')
  w=a||backup||fresh();offline(Date.now());focusCheck(Date.now());last=Date.now();acc=0;who=0;choice=-1;tab='';key=''
  if(backup)notice('Recovered the previous save')
  else if(a&&w.log[0]?.includes('Welcome back'))notice(w.log[0])
@@ -31,10 +31,16 @@ function timerText(){
  let n=Math.max(0,Math.ceil((w.timer.left??(w.timer.end-Date.now()))/1000))
  return (w.timer.rest?'Break ':'Focus ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
+function resetCamera(){panX=panY=0;zoom=1;watch=-1;observing=false}
+function portrait(i){
+ if(!sheets.folk)return ''
+ let prev=g,c=surface(128,128);g=c.getContext('2d');stamp('folk',i%12,64,128,128);g=prev
+ return '<img alt="" class="portrait" src="'+c.toDataURL()+'">'
+}
 function topbar(){
  let name=esc(w.name),info=(village()?'Medieval village':'Founding camp')+' · Day '+(1+Math.floor(w.clock/600))+' · '+['Spring','Summer','Autumn','Winter'][Math.floor(w.clock/1800)%4]
- $('#title').innerHTML='<div><h1>'+name+'</h1><small>'+info+'</small></div>'
- $('#stats').innerHTML=goods.map((s,i)=>'<span>'+s+' <b>'+w.stock[i]+'</b></span>').join('')+'<span>Homes <b>'+w.people.length+'/'+beds()+'</b></span>'
+ $('#title').innerHTML='<svg class="seal" viewBox="0 0 48 52"><path fill="#47283a" d="M24 1L45 11V35L24 51 3 35V11Z"/><path fill="#b95a38" d="M24 7Q27 17 34 21L37 30Q36 40 24 43Q7 39 12 24L18 16V25Z"/><path fill="#ffd279" d="M16 32L24 24 32 32H29V38H25V33H22V38H18V32Z"/></svg><div><h1>'+name+'</h1><small>'+info+'</small></div>'
+ $('#stats').innerHTML=goods.map((s,i)=>'<span><i>'+['▰','◆','❧','◉','✧','▤','♧','◒','◓','✦'][i]+'</i>'+s+' <b>'+w.stock[i]+'</b></span>').join('')+'<span><i>⌂</i>Homes <b>'+w.people.length+'/'+beds()+'</b></span>'
  $('#ribbon').innerHTML=mode=='strip'?'<h2>'+name+'</h2>'+info+'<br>'+w.people.length+' residents · '+w.stock[0]+' wood · '+w.stock[2]+' food':''
  let toolbar=(native?'<button id="grip" title="Move window">⠿</button>':'')+(mode=='town'?btn('pause',w.paused?'Play':'Pause')+btn('speed',w.speed+'×')+btn('mode5','Island')+btn('mode6','Strip')+btn('mode7','Tiny')+btn('photo','Postcard'):btn('mode4','Town'))+(w.timer?btn('timer',timerText(),'gold'):'')
  if(toolbar!==previousToolbar){$('#tools').innerHTML=toolbar;previousToolbar=toolbar}
@@ -49,7 +55,7 @@ function thumb(k){
  let img=document.createElement('canvas');img.width=100;img.height=114
  let prev=g;g=img.getContext('2d');at(50,95,()=>building({k,level:1}));g=prev;return thumbnails[k]='<img alt="" src="'+img.toDataURL()+'">'
 }
-function listPeople(){return w.people.map((c,i)=>card(btn('see'+i,esc(c.name))+' '+c.job+'<br><small>'+c.trait+' · '+c.task+'</small>')).join('')}
+function listPeople(){return w.people.map((c,i)=>card(portrait(i)+btn('see'+i,esc(c.name))+' '+c.job+'<br><small>'+c.trait+' · '+c.task+'</small>')).join('')}
 function body(){
  switch(tab){
  case 'Name':return input('name',w.name)+btn('named','Settle here','gold')
@@ -57,7 +63,7 @@ function body(){
  case 'People':return listPeople()
  case 'Resident':{
   let c=w.people[who],f=Object.keys(c.friend).sort((a,b)=>c.friend[b]-c.friend[a])[0]
-  return input('person',c.name)+btn('rename','Rename')+card(c.trait+' · '+c.job+'<p id="job"></p>Favorite company · '+(f?esc(w.people[f].name):'Meeting neighbors'))+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
+  return portrait(who)+btn('follow','Follow','gold')+input('person',c.name)+btn('rename','Rename')+card(c.trait+' · '+c.job+'<p id="job"></p>Favorite company · '+(f?esc(w.people[f].name):'Meeting neighbors'))+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
  }
  case 'Property':{
   let h=house(lot),p=plans[h.k]
@@ -67,7 +73,7 @@ function body(){
  case 'Study':return '<p>Earn 2 lore each minute. Build a library for faster research.</p>'+studies.map(([n,c,d,r],i)=>card('<b>'+n+'</b><br>'+d+'<br>'+(w.tech.includes(i)?'Learned':r!=null&&!w.tech.includes(r)?'Requires '+studies[r][0]:btn('learn'+i,c+' lore','',w.stock[4]<c)))).join('')+'<p>The observatory is a Great Work. Builders finish it over time. Focus sparks can speed it up.</p>'
  case 'Journal':return w.log.map(s=>card(esc(s))).join('')
  case 'Focus':return (w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+btn('del'+i,'×','close'))).join('')
- case 'Options':return btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
+ case 'Options':return card('Light & weather<br>'+['Auto','Sunset','Night','Rain'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
  case 'Reset':return '<p>Start over in slot '+slot+'?</p>'+btn('resetNow','Start over')+btn('Options','Cancel')
  case 'Economy':return '<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to 30 people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
  default:return ''
@@ -76,7 +82,8 @@ function body(){
 function refresh(){
  draw(canvas,w.clock+frac,frac,choice>=0)
  topbar()
- $('main').className=tab?'open':''
+ $('main').className=observing?'observing':tab?'open':''
+ $('#lens').innerHTML=btn('out','−')+btn('home',watch>=0?'Stop':Math.round(zoom*100)+'%')+btn('in','+')+btn('observe',observing?'Return':'View')
  panel.hidden=!tab
  let scroll=panel.scrollTop
  if(tab)panel.innerHTML=btn('close','×','close')+'<h2>'+tab+'</h2>'+body()
@@ -90,18 +97,19 @@ function live(){
  if($('#progress'))$('#progress').textContent=house(lot)?.left?house(lot).left+' work left':'Complete'
 }
 function show(t=''){choice=-1;tab=t;panel.scrollTop=0;refresh()}
-window.hostMode=(m,p)=>{mode=m;pin=p;document.body.className=(native?'':'browser ')+(m=='town'?'':'compact '+m);show()}
+window.hostMode=(m,p)=>{if(mode!=m)resetCamera();mode=m;pin=p;document.body.className=(native?'':'browser ')+(m=='town'?'':'compact '+m);show()}
 function download(url,name){let a=document.createElement('a');a.download=name;a.href=url;a.click()}
 function begin(n,rest=false){w.timer={end:Date.now()+60000*n,rest};show('Focus')}
 document.addEventListener('pointerdown',e=>{if(e.target.id=='grip')send('drag')})
-document.addEventListener('keydown',e=>{if(e.key=='Escape')show()})
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){resetCamera();show()}})
 document.addEventListener('click',e=>{
  let a=e.target.closest('button')?.dataset.do
  if(!a)return
  let i=Number(a.match(/\d+$/)?.[0]),h=house(lot)
  tone()
  if(a.startsWith('mode')){if(native)send(i);else hostMode(['town','island','strip','tiny'][i-4],false);return}
- if(a.startsWith('buy')){tab='';choice=i;notice('Select a + plot or let the settlers choose')}
+ if(a.startsWith('sky'))w.sky=['Auto','Sunset','Night','Rain'][i]
+ else if(a.startsWith('buy')){tab='';choice=i;notice('Select a + plot or let the settlers choose')}
  else if(a.startsWith('see')){who=i;show('Resident')}
  else if(a.startsWith('prop')&&Number.isFinite(i)){lot=i;show('Property')}
  else if(a.startsWith('learn'))learn(i)
@@ -115,6 +123,11 @@ document.addEventListener('click',e=>{
   if(build(free[0],choice)){notice('Builders called to '+plans[choice][0]);show()}else notice('No free plot or supplies')
   break
  }
+ case 'in':zoom=Math.min(2.8,zoom+.4);break
+ case 'out':zoom=Math.max(1,zoom-.4);if(zoom==1)resetCamera();break
+ case 'observe':observing=!observing;show();break
+ case 'follow':watch=who;zoom=2.1;observing=true;show();break
+ case 'home':resetCamera();break
  case 'pause':w.paused=!w.paused;break
  case 'speed':w.speed=w.speed==1?2:w.speed==2?5:1;break
  case 'timer':if(mode!='town'){native?send(4):hostMode('town',false)}else show('Focus');break
@@ -141,20 +154,33 @@ document.addEventListener('click',e=>{
  case 'photo':{let url=canvas.toDataURL();native?send(url):download(url,'Hearth.png');break}
  case 'export':{let data=JSON.stringify(w);native?send('json'+data):download('data:application/json;charset=utf-8,'+encodeURIComponent(data),'Hearth.json');break}
  case 'import':if(native)send('import');else {let f=$('#file');f.onchange=async()=>{if(f.files[0])receive(await f.files[0].text())};f.click()}return
- case 'resetNow':w=fresh();key='';show();break
+ case 'resetNow':resetCamera();w=fresh();key='';show();break
  case 'close':show();break
  default:show(tab==a?'':a)
  }
  save();refresh()
 })
-window.receive=s=>{try{let a=JSON.parse(s);if(!valid(a))throw Error();w=a;choice=-1;key='';offline(Date.now());show();save();notice('Village imported')}catch{notice('Could not read that village')}}
+window.receive=s=>{try{let a=JSON.parse(s);if(!valid(a))throw Error();resetCamera();w=a;choice=-1;key='';offline(Date.now());show();save();notice('Village imported')}catch{notice('Could not read that village')}}
+let dragStart=null,moved=false
+canvas.onpointerdown=e=>{moved=false;if(zoom>1&&mode=='town'){dragStart=[e.clientX,e.clientY,panX,panY];canvas.setPointerCapture(e.pointerId)}}
+canvas.onpointermove=e=>{
+ if(!dragStart)return
+ let [u,v,a,b]=dragStart,dx=e.clientX-u,dy=e.clientY-v
+ if(Math.abs(dx)+Math.abs(dy)<5)return
+ moved=true;watch=-1
+ let r=canvas.getBoundingClientRect()
+ panX=Math.max(-480*zoom,Math.min(480*zoom,a+dx*W/r.width))
+ panY=Math.max(-300*zoom,Math.min(300*zoom,b+dy*H/r.height))
+}
+canvas.onpointercancel=canvas.onpointerup=()=>dragStart=null
 canvas.onclick=e=>{
+ if(moved||observing)return
  if(mode!='town'){native?send(4):hostMode('town',false);return}
- let r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*984/r.width,b=(e.clientY-r.top)*590/r.height
+ let r=canvas.getBoundingClientRect(),a=((e.clientX-r.left)*W/r.width-492-panX)/zoom+492,b=((e.clientY-r.top)*H/r.height-332-panY)/zoom+332
  let d=i=>{let [u,v]=xy(i);return Math.abs(u-a)+2*Math.abs(v-b)}
  let i=cells.find(j=>d(j)<=42)
  if(choice>=0){if(build(i,choice)){tone(730);notice('Builders called to '+plans[choice][0]);show();save()}else notice('Choose an open + plot with enough materials');return}
- let id=w.people.findIndex((c,n)=>{let [u,v]=xy(c.at),[m,l]=xy(c.route[0]??c.at);return Math.abs(u+(m-u)*frac+(n%5-2)*6-a)<10&&Math.abs(v+(l-v)*frac+Math.floor(n/5)*3-6-b)<15})
+ let id=w.people.findIndex((c,n)=>{let [u,v]=position(c,n,w.reduced?0:frac);return Math.abs(u-a)<13&&Math.abs(v-14-b)<15})
  if(id>=0){who=id;show('Resident');return}
  let h=w.houses.find(h=>{let [u,v]=xy(h.i);return Math.abs(u-a)<27&&v-b>=0&&v-b<58})||house(i)
  if(h){lot=h.i;show('Property')}else show()
@@ -169,13 +195,13 @@ function tick(){
  if(focusCheck(now)){tone(784);notice('Session complete');save();refresh()}
 }
 function render(ms){
- if(ms-frame>=1000/(w.timer?15:w.fps)-1){
+ if(!document.hidden&&ms-frame>=1000/(w.timer?15:w.fps)-1){
   frame=ms;tick();draw(canvas,w.paused?w.clock:w.clock+frac,w.reduced?0:frac,choice>=0)
  }
  requestAnimationFrame(render)
 }
 try{loadSlot(Number(localStorage.getItem('slot'))||1)}catch{notice('Storage unavailable')}
-hostMode('town',true);send('ready');draw(canvas,0)
+loadArt();hostMode('town',true);send('ready');draw(canvas,0)
 setInterval(()=>{tick();if(performance.now()-frame>500)draw(canvas,w.clock+frac,frac,choice>=0);topbar();live();if(['Build','Study','People','Journal','Economy'].includes(tab)&&!panel.matches(':hover'))refresh()},1000)
 setInterval(save,10000);window.addEventListener('pagehide',save);requestAnimationFrame(render)
 if(window.hearth){
