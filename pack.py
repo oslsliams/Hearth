@@ -7,5 +7,6 @@ for p in web.glob('*.png'):
     s=s.replace(p.name,'data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode())
 for f in ['world','art','ui']:
     s=s.replace(f'<script src="{f}.js"></script>','<script>'+(web/(f+'.js')).read_text()+'</script>')
+s=s.replace('<script>window.onerror','<script>window.tours=['+Path('Orchard.json').read_text()+','+Path('Highgarden.json').read_text()+']</script><script>window.onerror')
 Path('Hearth.html').write_text(s)
 

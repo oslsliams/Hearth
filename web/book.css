@@ -50,3 +50,7 @@ aside h2:before{content:"✥ ";color:#a65428}
 #stats b{font: bold 13px Georgia}
 @media(max-width:1000px){#stats{width:125px}#stats span,#stats b{font-size:12px}}
 @media(max-height:650px){#guide{max-height:150px;overflow:auto}#stats{max-height:calc(100vh - 332px);overflow:auto}}
+
+#title h1{max-width:255px}#guide button+button{margin-left:3px}
+#tools button{padding-inline:9px}
+@media(max-width:1000px){#title h1{max-width:145px}#tools button{padding-inline:5px}}

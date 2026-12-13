@@ -41,3 +41,15 @@ ensure(new Set(w.people.map(c=>c.name)).size==100,'unique resident names')
 ensure(!valid({...w,houses:[...w.houses,w.houses[0]]}),'reject duplicate')
 ensure(!valid({...w,timer:{end:'bad'}}),'reject broken timer')
 'PASS • '+bench.join(' • ')
+ensure(survey()&&!survey(),'survey only once')
+for(let i of bank){
+ ensure(build(i,14),'expand onto bank')
+ until(()=>!house(i).left,'riverbank construction')
+}
+for(let i of [...plots(),33,11,55,7,3,5,77,99,44,115,113,117]){
+ ensure(route(60,i).at(-1)===i&&route(i,60).at(-1)===60,'reachable '+i)
+}
+w.wards=[{name:'Old quarter',kind:1}]
+ensure(bonus({i:24},2)===1&&bonus({i:24},3)===0,'specialty')
+ensure(valid(w),'expanded save')
+'PASS progression, district and 32-plot map • '+bench.join(' • ')

@@ -27,3 +27,11 @@ click('home');expect(zoom===1&&watch===-1,'camera restored')
 click('Options');click('sky3');expect(w.sky==='Rain','weather')
 click('Journal');click('Study');click('Build')
 'PASS: interface, backup, migration, camera, favorite and weather tests'
+window.tours=[fresh(),fresh()]
+let prior=w.name
+click('Tours');click('tour1');expect(!save()&&parked.name===prior,'isolated tour')
+click('returnTour');expect(w.name===prior&&!parked,'tour exit')
+click('Economy');click('Districts');$('#ward0').value='Pine';$('#kind0').value='2';click('wardSave0')
+expect(w.wards[0].kind===2&&wardName(0)==='Pine','district edit')
+click('prop48');click('decor1');expect(house(48).decor==1,'landscaping')
+'PASS: UI, save recovery, migration, camera, weather, tour isolation, districts and landscaping'

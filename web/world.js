@@ -54,6 +54,20 @@ const cells=Array.from({length:121},(_,i)=>i), x=i=>i%11,y=i=>Math.floor(i/11)
 const water=i=>x(i)==8&&y(i)!=5&&y(i)!=1&&y(i)!=9
 const wild=i=>x(i)==0||x(i)==10||y(i)==0||y(i)==10
 const lots=cells.filter(i=>!wild(i)&&!water(i)&&x(i)!=8&&x(i)!=5&&y(i)!=5&&(x(i)%2==0||x(i)==9&&(y(i)==1||y(i)==9)))
+const bank=[31,42,53,75,86,97]
+const plots=()=>w.bank?lots.concat(bank):lots
+const district=i=>x(i)>5?2:y(i)>5?1:0
+const wards=['Hilltop','West meadow','Riverwalk']
+const specialties=['Mixed','Gardens','Commerce','Academy']
+const wardName=d=>w.wards?.[d]?.name||wards[d]
+function survey(){
+ if(w.bank||era()<2||w.stock[3]<35)return false
+ w.stock[3]-=35;w.bank=true;log('Opened six new plots along the river.');w.milestones.push(w.log[0]);return true
+}
+function bonus(h,k){
+ let mode=w.wards?.[district(h.i)]?.kind
+ return (mode==1&&[2,6].includes(+k)||mode==2&&k==3||mode==3&&k==4)?1:0
+}
 const traits=['Curious','Sociable','Steady','Quiet','Inventive','Cheerful']
 function person(i){
  return {memories:[i<3?'Founding settler':'Joined the settlement'],name:'Rowan Mira Finn Iris Luis Nell Maia Jasper Orla Remy Ash Kai Lily Tomas Ivy Pio Alma River Theo Rue Flora Ada Leo Olive Bay Jo Hazel Kit Faye Luca'.split(' ')[i]||['June','Nico','Luz','Vera','Noel','Kira','Milo'][i%7]+' '+['Pine','Bell','Frost','Ash','Fern','Oaks','Reed','Rye','Dawn','Lake'][Math.floor((i-30)/7)],trait:traits[i%6],at:60,route:[],work:0,job:'Settler',task:'Resting',deliveries:0,friend:{},prefer:-1}
@@ -72,14 +86,14 @@ function learn(i){
 }
 function allowed(k){let p=plans[k];return p&&(p[7]==null||w.tech.includes(p[7]))&&w.stock[0]>=p[1]&&w.stock[1]>=p[2]&&(k!=10||w.stock[5]>=5)}
 function build(i,k){
- if(!lots.includes(i)||house(i)||!allowed(k))return false
+ if(!plots().includes(i)||house(i)||!allowed(k))return false
  w.stock[0]-=plans[k][1];w.stock[1]-=plans[k][2];if(k==10)w.stock[5]-=5
  w.houses.push({k,i,left:great(k)?180:10,total:great(k)?180:10,level:1});return true
 }
 // Routes are immutable in the cache. Each citizen consumes a private copy.
 let previousWorld=null,lastLayout='',routes=new Map()
 function route(a,b){
- let layout=w.houses.map(h=>h.i).join(',')
+ let layout=String(!!w.bank)+w.houses.map(h=>h.i).join(',')
  if(w!==previousWorld||lastLayout!==layout){previousWorld=w;lastLayout=layout;routes.clear()}
  let k=a*121+b
  if(!routes.has(k))routes.set(k,findRoute(a,b))
@@ -90,7 +104,7 @@ function findRoute(a,b){
  for(let i=0;i<q.length;i++){
   let n=q[i]
   if(n==b){let r=[];while(n!=a){r.unshift(n);n=prev[n]}return r}
-  for(let j of [n-1,n+1,n-11,n+11])if(j>=0&&j<121&&Math.abs(x(n)-x(j))<=1&&prev[j]==null&&!water(j)&&(!house(j)||j==b)&&(!wild(j)||j==b)){
+  for(let j of [n-1,n+1,n-11,n+11])if(j>=0&&j<121&&Math.abs(x(n)-x(j))<=1&&prev[j]==null&&!water(j)&&(!house(j)||j==b)&&(!wild(j)||j==b||(w.bank&&x(j)==10&&y(j)>0&&y(j)<10))){
    prev[j]=n;q.push(j)
   }
  }
@@ -107,7 +121,7 @@ function assign(c,id){
   if(id>2&&id%3==1&&w.people.some(o=>o!==c&&o.site==h.i&&o.task!='Returning'))h=null
  }
  if(!sites.length&&c.deliveries>0&&(c.deliveries+id)%(c.trait=='Sociable'?4:9)==0){
-  let target=w.houses.find(t=>!t.left&&[8,13,17,21,26].includes(t.k))
+  let venues=w.houses.filter(t=>!t.left&&[8,13,17,21,26].includes(t.k)),target=venues[(id+c.deliveries)%venues.length]
   c.site=target?.i??(id%2?27:93);c.task='Visiting';c.route=route(c.at,c.site);c.work=3;c.job=target?'Visiting '+plans[target.k][0]:'Taking a walk';c.kind=-2;return
  }
  let fallback=(id+c.deliveries)%4
@@ -115,7 +129,7 @@ function assign(c,id){
  if(!sites.length&&id===0&&Math.min(...w.stock.slice(0,3))<10){
   h=null;fallback=w.stock.indexOf(Math.min(...w.stock.slice(0,3)))
  }
- let dest=h?h.i:[33,7,77,115][fallback]
+ let dest=h?h.i:[[33,11,55],[7,3,5],[77,99,44],[115,113,117]][fallback][(id+Math.floor(c.deliveries/4))%3]
  c.job=h?(h.left?'Builder':plans[h.k][4]):['Woodcutter','Stone picker','Forager','Explorer'][fallback]
  c.site=dest;c.kind=h?h.k:-1;c.route=route(c.at,dest);c.task='Outbound';c.work=0;c.fallback=fallback
 }
@@ -163,7 +177,7 @@ function step(){
    let p=plans[h.k]
    if(available(p)){
     for(let [k,n] of Object.entries(p[5]))w.stock[k]-=n
-    c.cargo=Object.fromEntries(Object.entries(p[6]).map(([k,n])=>[k,n*h.level]))
+    c.cargo=Object.fromEntries(Object.entries(p[6]).map(([k,n])=>[k,n*h.level+bonus(h,k)]))
    }
   }else if(c.kind==-1)c.cargo=[{0:4},{1:3},{2:4},{4:2}][c.fallback]
   c.task='Returning';c.route=route(c.at,60)
@@ -190,11 +204,12 @@ function focusCheck(now){if(w.timer?.end&&now>=w.timer.end){if(!w.timer.rest){ad
 function valid(a){
  try{
  if(!a||![1,2].includes(a.v)||!Array.isArray(a.people)||!Array.isArray(a.stock)||!Array.isArray(a.houses)||!Array.isArray(a.log)||a.log.some(t=>typeof t!='string'))return false
+ if(a.wards&&(!Array.isArray(a.wards)||a.wards.some(d=>d&&(!Number.isInteger(d.kind)||!specialties[d.kind]||typeof d.name!='string'))))return false
  if(a.v==2&&(!Array.isArray(a.milestones)||a.people.some(c=>!Array.isArray(c.memories))))return false
  if(new Set(a.houses.map(h=>h.i)).size!==a.houses.length||a.houses.some(h=>!Number.isFinite(h.left)))return false
  if(a.timer&&![a.timer.left,a.timer.end].some(n=>Number.isFinite(n)&&n>0))return false
  if(a.people.some(c=>!['Resting','Outbound','Working','Visiting','Returning'].includes(c.task)||typeof c.friend!='object'||Object.keys(c.friend).some(i=>!a.people[i])))return false
- return [1,2,5].includes(a?.speed)&&Number.isInteger(a.seed)&&a.tasks?.every(t=>typeof t?.name=='string')&&a.tech?.every(k=>Number.isInteger(k)&&studies[k])&&a.people?.every(c=>Number.isFinite(c?.work)&&Number.isInteger(c.deliveries)&&(!c.cargo||Object.entries(c.cargo).every(([k,v])=>goods[k]&&Number.isInteger(v)&&v>0)))&&a.houses?.every(h=>Number.isInteger(h?.k)&&[1,2].includes(h?.level))&& typeof a.name=='string'&&a.stock?.length===10&&a.stock.every(n=>Number.isFinite(n)&&n>=0)&&a.people?.length>=3&&a.people.length<=100&&a.people.every(c=>cells.includes(c.at)&&Array.isArray(c.route)&&c.route.every(i=>cells.includes(i))&&typeof c.name=='string'&&c.friend)&&Array.isArray(a.houses)&&a.houses.every(h=>lots.includes(h.i)&&plans[h.k]&&h.level>=1&&h.left>=0)&&['log','tasks','tech','sessions'].every(k=>Array.isArray(a[k]))&&Number.isFinite(a.clock)&&Number.isFinite(a.stamp)&&[15,30,60].includes(a.fps)
+ return [1,2,5].includes(a?.speed)&&Number.isInteger(a.seed)&&a.tasks?.every(t=>typeof t?.name=='string')&&a.tech?.every(k=>Number.isInteger(k)&&studies[k])&&a.people?.every(c=>Number.isFinite(c?.work)&&Number.isInteger(c.deliveries)&&(!c.cargo||Object.entries(c.cargo).every(([k,v])=>goods[k]&&Number.isInteger(v)&&v>0)))&&a.houses?.every(h=>Number.isInteger(h?.k)&&[1,2].includes(h?.level))&& typeof a.name=='string'&&a.stock?.length===10&&a.stock.every(n=>Number.isFinite(n)&&n>=0)&&a.people?.length>=3&&a.people.length<=100&&a.people.every(c=>cells.includes(c.at)&&Array.isArray(c.route)&&c.route.every(i=>cells.includes(i))&&typeof c.name=='string'&&c.friend)&&Array.isArray(a.houses)&&a.houses.every(h=>(lots.includes(h.i)||(a.bank&&bank.includes(h.i)))&&plans[h.k]&&h.level>=1&&h.left>=0)&&['log','tasks','tech','sessions'].every(k=>Array.isArray(a[k]))&&Number.isFinite(a.clock)&&Number.isFinite(a.stamp)&&[15,30,60].includes(a.fps)
  }catch{return false}
 }
 

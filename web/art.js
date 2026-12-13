@@ -70,6 +70,10 @@ function cliff(){
     let q=R(22)-11,z=R(Math.max(10,Math.floor(depth*.74)))
     diamond(pick(['#ffb66233','#370d2955','#26224466']),a+q,b+z,1+R(6))
    }
+   if(j%2===0){
+    plant(9,a,b+20+R(20),24+R(20))
+    plant(8,a+4,b+6,22+R(27))
+   }
    if(R(2)==0){
     let d=27+R(78)
     for(let k=0;k<d;k+=3){
@@ -116,6 +120,7 @@ function land(){
  }
  for(let i of cells){
   let [a,b]=xy(i)
+  if(w.bank&&x(i)==10&&y(i)>0&&y(i)<10)road(a,b,-1)
   if(!wild(i)&&(x(i)==5||y(i)==5||[1,9].includes(y(i))&&x(i)>5))road(a,b,x(i)==5?-1:1)
   if(!wild(i)&&x(i)!=8&&y(i)!=5&&x(i)!=5){
    for(let j=0;j<8;j++){
@@ -168,6 +173,7 @@ function building(h){
  let n=h.k,s=[81,76,77,71,78,83,93,78,83,86,85,94,88,73,68,48][n]||84
  if(h.level>1)s*=1.08
  if(h.i!=null&&n==1)s*=.89+(h.i%4)*.055
+ if(h.i!=null&&n>=15&&x(h.i)==9)s*=.8
  oval('#32253760',4,0,s*.49,s*.14)
  if(h.left){
   diamond('#946444',0,-6,36);plant(14,-14,2,29)
@@ -175,9 +181,17 @@ function building(h){
   g.save();g.beginPath();g.rect(-65,-s*(1-h.left/h.total),130,130);g.clip()
  }
  if(n>=15)stamp('eras',n-15+Math.floor((n-15)/3),0,7,s)
- else stamp('places',n,0,7,s)
+ else {
+  g.save()
+  if(n==1&&h.i%3==0)g.scale(-1,1)
+  stamp('places',n,0,7,s)
+  g.restore()
+  if(n==1&&h.i!=null)plant(h.i%2?10:8,-21,5,18)
+ }
  if(h.left){g.restore();for(let a of [-26,26])box(bark,a,-45,4,47);line('#e6ae63',-27,-37,29,-37,4);box(ink,-22,4,44,4);box(wheat,-22,4,44*(1-h.left/h.total),3)}
- if(h.level>1){line(ink,23,-43,23,-81);poly('#bf3f31',23,-81,39,-77,33,-71,23,-69)}
+ if(h.decor==1)plant(10,-25,8,24)
+ if(h.decor==2)plant(15,24,4,39)
+ if(h.level>1||h.decor==3){line(ink,23,-43,23,-81);poly('#bf3f31',23,-81,39,-77,33,-71,23,-69)}
  if([1,5,7,10,18].includes(n)&&!h.left)smoke(10,-s*.81)
 }
 function smoke(a,b){
@@ -185,7 +199,7 @@ function smoke(a,b){
 }
 function position(c,id,f){
  let [a,b]=xy(c.at),[u,v]=xy(c.route[0]??c.at)
- let radius=c.at==60||c.task=='Working'?13+id%4*6:10
+ let radius=c.at==60||c.task=='Working'?12+id%5*5:7
  return [a+(u-a)*f+Math.cos(id*2.4)*radius,b+(v-b)*f+10+Math.sin(id*2.4)*radius*.5]
 }
 function citizen(c,id){
@@ -208,7 +222,7 @@ function citizen(c,id){
 }
 function draw(canvas,t,frac=0,placing=false){
  T=w.reduced?0:t;g=canvas.getContext('2d')
- let k=[w.seed,Math.floor(w.clock/1800),!!village()].join(':')
+ let k=[w.seed,!!w.bank,Math.floor(w.clock/1800),!!village()].join(':')
  if(k!=key){land();key=k}
  let raining=w.sky=='Rain'||(w.sky!=='Sunset'&&w.sky!=='Night'&&w.weather&&w.clock%420>348)
  dusk=w.sky=='Night'?.68:w.sky=='Rain'?.59:w.sky=='Sunset'?0:Math.max(0,-Math.cos((w.clock/600-.15)*6.283))*.68
@@ -229,6 +243,7 @@ function draw(canvas,t,frac=0,placing=false){
   }
   if(h){
    put(a,b,()=>building(h))
+   if(h.decor==2)lights.push([a+18,b-27])
    if(![2,3,13].includes(h.k)&&!h.left){
     let windows=({1:[[-18,-19],[9,-35]],10:[[-15,-34],[10,-15],[4,-49]],14:[[-8,-13]],9:[[-12,-25],[13,-26]],7:[[-19,-15],[18,-11]],6:[[-3,-31]],8:[[-22,-23],[20,-20]]})[h.k]||[[-11,-20],[12,-21]]
     windows.forEach(([u,v])=>lights.push([a+u,b+v]))
@@ -237,22 +252,31 @@ function draw(canvas,t,frac=0,placing=false){
   }
   if(i==60){put(a,b,()=>{if(village()){stamp('places',15,0,6,48);halo(0,-26,24,'#6ffffc91')}else{plant(13,0,5,47);smoke(0,-22);halo(0,-16,32,'#ffab2966')}});lights.push([a,b-17]);continue}
   if(i==49||i==71){put(a,b,()=>plant(i==49?14:12,0,6,37));continue}
-  if(placing&&lots.includes(i)){diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
-  if(wild(i)||lots.includes(i)&&R(5)==0){
+  if(placing&&plots().includes(i)){diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
+  if(w.bank&&x(i)==10&&y(i)>0&&y(i)<10)continue
+  if(wild(i)||plots().includes(i)&&R(5)==0){
    let n=pick([[0,1,2,2,5,7,1],[4,1,0,5,1],[3,0,1,3],[6,1,6]][Math.floor(w.clock/1800)%4])
    let size=(x(i)+y(i)>12?45:76)+R(31)
    if(i==109||i==117||i==119||i==120)size=30
    if(!wild(i))size=48
    if(wild(i)&&x(i)+y(i)<10)put(a-16,b-8,()=>plant(1,0,0,95))
    put(a,b,()=>{oval('#25392161',3,1,size*.32,8);g.rotate(Math.sin(T*1.2+i)*.019);plant(n,0,5,size)})
-  }else if(lots.includes(i)){
+  }else if(plots().includes(i)){
    let id=pick([8,9,10,8]);put(a+10,b,()=>plant(id,0,0,24))
   }
  }
  for(let i of [27,57,62,93]){
   let [a,b]=xy(i);put(a-14,b+10,()=>plant(15,0,0,44));lights.push([a-20,b-25])
  }
- w.people.forEach((c,id)=>{let [a,b]=position(c,id,frac);put(a,b,()=>citizen(c,id),7)})
+ let near=new Set()
+ for(let n=0;n<w.people.length;n++){
+  let id=n===0&&watch>=0?watch:n===watch?0:n,c=w.people[id]
+  let [a,b]=position(c,id,frac)
+  let bucket=Math.round(a/13)+100*Math.round(b/13)
+  if(near.has(bucket)&&id!==watch)continue
+  near.add(bucket)
+  put(a,b,()=>citizen(c,id),id===watch?80:12)
+ }
  for(let j=0;j<3;j++){
   let v=Math.sin(T*.34+j)*38
   put(492+v+(j-1)*110,330+(j-1)*55+v*.5,()=>stamp('folk',12+j,0,Math.sin(T*6)*1.4,21))

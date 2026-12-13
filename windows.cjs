@@ -35,5 +35,5 @@ app.whenReady().then(()=>{
   }
  })
  win.on('closed',()=>app.quit())
- win.loadFile('web/index.html')
+ win.loadFile('Hearth.html')
 })
