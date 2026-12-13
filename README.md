@@ -1,51 +1,39 @@
-# Hearth • Desktop Civilization
-Unseen Interactive • playable alpha 0.1 • Apple silicon
+# Hearth 2.0 • A little civilization on your desktop
 
-![Hearth in Town mode](actual.png)
+Unseen Interactive • Apple silicon development alpha
 
-[Download the Mac build and source](builds/Hearth.zip?raw=true) · [Download the offline browser game](Hearth.html?raw=true) · [Research notes](RESEARCH.md)
+![Orchard Reach at sunset](comparison/town.jpg)
 
-Unzip the Mac download and open Hearth.app. If you cloned the repository, run the build command below or extract the archive inside `builds`. For an offline browser session, open Hearth.html. The browser version uses the same simulation with in-page previews of window modes. Each host and file location can have separate saves. Use Options → Export before moving or rebuilding. The Mac build is locally signed and has no Apple notarization. If the download is blocked, use the browser version or rebuild locally.
+[Mac build](builds/Hearth-2-Mac.zip?raw=true) · [Offline browser version](Hearth.html?raw=true) · [Visual comparison](comparison/README.md) · [Test report](HEARTH_2_TEST_REPORT.md)
 
-## First five minutes
+Unzip and open Hearth.app. The application is locally signed, without Apple notarization. If macOS blocks the downloaded app, open the downloaded Hearth.html in a desktop browser or build locally. Native overlay features require the desktop app. The earlier alpha is still in builds/Hearth.zip.
 
-Name the settlement. Choose Lumber yard, click a + meadow or use Pick a plot. Watch builders return to camp. Place a cabin and a farm to found a village. Increase speed to 5× for quicker construction. To try a developed village, choose a spare slot under Options, import Orchard.json and press Play. Import replaces the active slot. Keep exports private if they contain tasks.
+## Take a tour
 
-Open People to rename residents or choose preferred work. The Economy menu links to each property. Upgrade with 25 wood and 5 coins. Upgraded houses increase beds, workshops increase output and stores add capacity. Dismantling returns half the initial wood. Gather lore over time and learn Joinery for a sawmill and library. Harvest unlocks the mill, bakery and market. Bread and planks support trade. Town charter unlocks cottages and the guildhall. Star charts unlock the observatory. Focus sessions award a spark that helps builders. Breaks have no reward.
+Choose **Tour** on the welcome card or **Options → Tour a sample village**. Orchard Reach starts in the medieval era. Highgarden has 100 residents. Use End tour to go back. Edits during a tour are temporary. Use Options → Light & weather to try rain, sunset and night. Zoom with + and −, drag while zoomed and click the percentage to recenter. View hides management panels. Escape restores the standard camera. Postcard exports the island alone, excluding your desktop and tasks.
 
-Island, Strip and Tiny keep the world visible. Town restores management. Use ♨ in the Mac menu bar for Show & interact after click-through, repositioning, scaling, display selection or Quit. Escape dismisses panels. Postcard exports just the island. Audio starts muted.
+## Grow a settlement
 
-## Build and tests
+Choose a name and place a lumber yard, cabin and farm. Click a marked plot or use Pick a plot. Residents bring goods to the fire. Add a quarry and storehouse. Study Joinery for the timber chain and Harvest for grain, flour and bread. Balance trade with consumption. Build a library after Joinery. Learn Town charter and Humanism, then build the university, central station and museum to progress through the eras. Economy → Districts & expansion unlocks six riverbank plots for 35 coins after Humanism. Three neighborhoods can specialize in commerce, gardens or learning. Select a building to inspect needs, change its front garden or upgrade. The People directory offers work preferences, favorites, personal histories and a follow camera.
 
-On macOS with Xcode command-line tools run the following in the extracted folder.
+The timer is optional. Focus sessions contribute sparks to Great Works. Enable sound or chimes in Options. Island, Strip and Tiny are compact modes. Use the ♨ menu to restore input, change display, move, scale or quit on Mac.
+
+## Saves
+
+Three local slots, one prior version per slot, a preserved pre-migration v1 snapshot, and manual JSON export. Export before switching hosts, changing file paths or updating. File-based browser storage varies by browser. Import replaces the active slot. Use a spare slot when experimenting. Keep exports private if they contain personal tasks. One quarter offline simulation speed is capped at 1,800 seconds of game time.
+
+## Source and build
+
+Edit web/world.js for simulation, web/art.js for rendering, web/ui.js for controls and web/book.css for styles. Source atlases and scenery are in web. pack.py embeds them and both tour fixtures into Hearth.html. Run **python3 pack.py** before browser or Windows testing. On macOS with Python 3 and Xcode command line tools run
 
 ```sh
 ./build.command
 swiftc -module-cache-path /tmp/hearth-cache runner.swift -o runner
 ./runner web/world.js tests.js
+./runner web/world.js journey.js
 ./runner mock.js web/world.js web/art.js web/ui.js draw.js
 ```
 
-On Windows with Node and npm, run npm install --save-dev --save-exact electron electron-builder, then npm start and npm run dist. This experimental packaging path needs a Windows test machine. Review and lock dependency versions before shipping.
+For native snapshots run python3 preview.py and open HearthQA.app. It uses an ephemeral WebKit store, writes comparison PNGs and quits. On a Windows test machine with npm install Electron and electron-builder as development dependencies, then try npm start and npm run dist. Windows remains unverified.
 
-## Architecture and design
-
-main.swift hosts local pages in a borderless WKWebView. windows.cjs and preload.cjs are the alternate Electron shell. web/world.js owns one-second simulation steps, recipes, grid breadth-first search, progress, residents, study and the bounded chronicle. Ten minutes form a day, three days a season. The 11×11 island reserves corridors so all 26 plots remain accessible. Workers consume inputs at the workplace and deliver to a shared stock. Idling gathers basics. A 30-person limit keeps the island readable.
-
-web/art.js contains original editable drawing routines, terrain and sprite caches, dynamic sorting, atmospheric layers and the character animation loop. web/ui.js handles input, settings, Web Audio tones and three version-1 local storage slots. Each overwrite keeps the prior valid snapshot. Autosave runs every 10 seconds and after actions. Offline time runs at one quarter speed up to 1,800 simulated seconds. Wall-clock focus sessions survive pauses in game time. No accounts, telemetry, external fonts, network assets or global typing hooks.
-
-## Development log and QA
-
-December 13, 2026. Surveyed references and available tools. Built the Swift host, simulation, art, controls and tests. The first native run showed a blank canvas. Added a synchronous first draw and centered the canvas with flex layout. Observed Town, floating Island, Strip, changing counters, Build catalog and placement markers in a live preview on Apple silicon. actual.png is a WKWebView snapshot from that run. Added automatic plot choice, scene refresh fallback, foliage variation and shortage handling afterward. Final bundle rebuilt and signature checked. The screenshot predates those final adjustments.
-
-JavaScriptCore simulation test passed 813 assertions. 21,600 simulated seconds with 30 residents took 4.268 seconds of wall time in one run. All plots occupied, trips checked every minute for three game years, stock bounded. Test covers both processing chains as an integrated economy, identities, construction, research, timer boundary, time cap, low supplies and round trip. Mock UI tests cover actions, slot switching, damaged primary save fallback, task completion, focus controls and draw calls. These timings exclude rendering. No full desktop CPU, GPU, memory, battery or frame-rate profile yet.
-
-## Release gates and limitations in priority order
-
-1. Verify interaction recovery, quitting, sleep, multiple monitors, drag, window sizing, native save dialogs, relaunch persistence and audio on physical machines. Check click-through with an ordinary window underneath, then recover via ♨. Check a fresh save, export it, reopen, reimport into another slot and compare names. Last seconds of unattended activity may be lost on abrupt termination. Backup is localStorage, without a transactional disk journal or migrations beyond v1. Only import trusted exports.
-2. Build and smoke test Windows. Profile compact and full windows with 30 residents over an extended session. Add installer signing and notarization before distribution.
-3. Expand art variety, accessibility, soundscapes, social routines, weather and tutorial. Tasks are a simple checklist. No deadlines, advanced animations, relocation, custom roads, wallpaper integration or global shortcuts. Later historical eras, extra biomes, districts, large cities, multiplayer, Steam services and cloud saves are future work. No commercial release or store submission has occurred.
-
-## Asset rights
-
-All shipped game graphics and tones are generated by the included project code. The five reference pictures and commercial game assets are excluded. System fonts remain on the device. No third-party media licenses required for these assets. Review Electron and redistributable notices if building the optional Windows package. No third-party runtime is bundled with the Mac executable.
+[Audit](HEARTH_2_AUDIT.md) · [Art direction](HEARTH_2_REFERENCES.md) · [Asset notes](ASSET_LICENSES.md) · [Performance](PERFORMANCE_REPORT.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](HEARTH_2_ROADMAP.md)

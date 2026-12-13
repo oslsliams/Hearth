@@ -1,0 +1,3 @@
+# Assets and provenance
+
+The places, grove, folk and eras PNG sheets and sky panorama were generated for this project with OpenAI image generation. Artwork is shipped as raster source, not layered painting files. The six supplied inspiration images are excluded. Atlas cell coordinates, foliage matte, shadows, cliffs, effects, interface emblem and synthesized tones can be edited in the web source. System fonts remain external. The Apple build uses OS frameworks. Audit the relevant commercial terms, Steam content survey and third-party notices before distribution. No exclusive ownership or commercial clearance is asserted.
