@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+See [remaining release gates](LIVING_REPORT.md#release-limits). The earlier lists below are historical.
+
 ## 3.1 alpha · Build 31
 
 - The warehouse is still a central hub. Direct inter-shop deliveries, regional trade, late material and power chains, and richer consumption are outstanding. Full storage can delay new recipes. Work priorities need longer balance testing.

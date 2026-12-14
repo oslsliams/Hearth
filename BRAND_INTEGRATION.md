@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+The Mac bundle uses the existing Kile icon and supplied studio graphics. See [startup](docs/living/studio.jpg), [credits](docs/living/credits.jpg) and [optional postcard](docs/living/postcard.jpg).
+
 # Hearth · An Unseen Interactive game
 
 The official [lockup](assets/branding/unseen-interactive/logo-horizontal-white.png) is byte-for-byte the supplied horizontal white PNG. See [manifest](assets/branding/unseen-interactive/logo-horizontal-white.json). The external source archive Unseen Interactive.-20261214T001425Z-1-001.zip has SHA-256 2e7fb691e17faf8b6d4ac795e1b1cf96616cff0d5d823cbaec5693cba379b6eb. Preserve the full kit separately from the runtime.

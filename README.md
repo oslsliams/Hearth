@@ -1,3 +1,13 @@
+# Hearth · Living World preview
+
+**An Unseen Interactive game**
+
+[Download the Apple silicon build](builds/Hearth-Living-Mac.zip?raw=true) · [Current report](LIVING_REPORT.md) · [Open work](docs/Backlog.csv) · [Test evidence](docs/living/verification.txt)
+
+![Willowbend and Fern Key](docs/living/industry.jpg)
+
+Open HearthLiving.app or use the bundled offline Hearth.html. This preview is locally signed and unnotarized. It has separate storage from Hearth31.app. Export a private JSON backup in the older app and import it into an unused slot through Options. Keep the original backup. The following sections document earlier builds.
+
 # Hearth 3.1 · Foundations
 **An Unseen Interactive game**
 Build a world while you build your life.

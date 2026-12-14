@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+The [recorded run](docs/living/verification.txt) took 30, 108, 197 and 548 ms for 1,800 ticks at 10, 30, 50 and 100 people respectively. A separate 21,600-tick run at 30 people took 1,405 ms. Real frame pacing, energy impact and idle memory need separate measurement.
+
 ## Build 31 · Apple silicon
 
 JavaScriptCore simulation only, single run from docs/verification.txt. Advancing 1,800 ticks took 23 ms at 10 residents, 89 ms at 30, 166 ms at 50 and 451 ms at 100. A separate 21,600-tick run at 30 residents took 1,104 ms. These are accelerated CPU timings. They exclude drawing, display refresh, storage and actual idle power. The worst offline advance remains synchronous. Test responsiveness before raising the catch-up cap.

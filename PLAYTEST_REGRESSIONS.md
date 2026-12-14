@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+[Build 35 results](docs/living/verification.txt) include reserve checks, six world seeds, save migration, mid-trip reloads, a real trade gate and project privacy. The original checklist remains historical.
+
 # Foundations regression ledger
 
 Baseline bc16f72 and runtime c548ef6 on the same Mac. See [raw output](docs/verification.txt). One simulation day is 600 ticks. At normal speed a tick is one second. Tests advance the engine directly.

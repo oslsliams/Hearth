@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+HearthLiving.app uses org.unseeninteractive.hearthliving. Export a private backup in Hearth31.app and import it through Options in a free preview slot. Keep the original JSON. Migration extends ten goods to seventeen, including ledger baselines and historical samples. Previous unlocks stay in place. A share copy omits project notes and tasks. Do not import preview saves into old builds.
+
 ## Foundations · 3.1
 
 Keep Hearth3.app. The preview uses a separate app identity. To transfer a village, export JSON in the prior app, choose an unused slot in Hearth31.app and use Options → Import. Keep the original file. JSON includes personal tasks and focus history. Use a postcard for sharing scenery.

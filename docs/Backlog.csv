@@ -1,111 +1,111 @@
 ID,Report category,Proposed improvement,Suggested stage,Status,Acceptance evidence,Checkpoint
-1,A. Citizen intelligence and emotional attachment,Individual ambitions — A baker dreams of opening the greatest bakery in town. A scholar wants to establish a university.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
+1,A. Citizen intelligence and emotional attachment,Individual ambitions — A baker dreams of opening the greatest bakery in town. A scholar wants to establish a university.,3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
 2,A. Citizen intelligence and emotional attachment,Persistent households — Citizens have permanent addresses and roommates.,3.2 Little Lives,partial,"Persistent beds, no family model",c548ef6
 3,A. Citizen intelligence and emotional attachment,"Real friendships — Relationships develop through shared work, interests and experiences.",3.2 Little Lives,partial,"Reciprocal encounters and stable tie handling, no decay",c548ef6
 4,A. Citizen intelligence and emotional attachment,Friend groups — Residents regularly gather with specific neighbors.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-5,A. Citizen intelligence and emotional attachment,"Personal schedules — Early risers, night owls, afternoon walkers.",3.2 Little Lives,partial,"Supper and sleep, limited staggering",c548ef6
+5,A. Citizen intelligence and emotional attachment,"Personal schedules — Early risers, night owls, afternoon walkers.",3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
 6,A. Citizen intelligence and emotional attachment,Favorite locations — Someone regularly sits beside the waterfall.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-7,A. Citizen intelligence and emotional attachment,"Individual hobbies — Painting, gardening, reading, fishing, music.",3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-8,A. Citizen intelligence and emotional attachment,Apprenticeships — Experienced residents teach newcomers.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-9,A. Citizen intelligence and emotional attachment,"Citizen skill progression — Apprentice, journeyman, expert, master.",3.2 Little Lives,partial,Faster production at twelve successful loads,c548ef6
-10,A. Citizen intelligence and emotional attachment,"Personal belongings — Favorite hats, books, baskets and accessories.",3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-11,A. Citizen intelligence and emotional attachment,Pet ownership — Animals recognize particular villagers and return home.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-12,A. Citizen intelligence and emotional attachment,Meaningful memories — Remember who helped construct their first home.,3.2 Little Lives,partial,Resident memories and milestones,c548ef6
-13,A. Citizen intelligence and emotional attachment,Citizen-written letters — Occasional short messages about meaningful developments.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-14,A. Citizen intelligence and emotional attachment,Independent decisions — Residents propose improvements to their neighborhood.,3.2 Little Lives,partial,Production scoring and leisure,c548ef6
+7,A. Citizen intelligence and emotional attachment,"Individual hobbies — Painting, gardening, reading, fishing, music.",3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
+8,A. Citizen intelligence and emotional attachment,Apprenticeships — Experienced residents teach newcomers.,3.2 Little Lives,implemented/verified,neighbors.test.js observed six residents with a teacher after work together.,f4a7322
+9,A. Citizen intelligence and emotional attachment,"Citizen skill progression — Apprentice, journeyman, expert, master.",3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
+10,A. Citizen intelligence and emotional attachment,"Personal belongings — Favorite hats, books, baskets and accessories.",3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
+11,A. Citizen intelligence and emotional attachment,Pet ownership — Animals recognize particular villagers and return home.,3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
+12,A. Citizen intelligence and emotional attachment,Meaningful memories — Remember who helped construct their first home.,3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
+13,A. Citizen intelligence and emotional attachment,Citizen-written letters — Occasional short messages about meaningful developments.,3.2 Little Lives,implemented/verified,27 milestone letters in the Willowbend simulation. Journal → Letters.,f4a7322
+14,A. Citizen intelligence and emotional attachment,Independent decisions — Residents propose improvements to their neighborhood.,3.2 Little Lives,partial,"web/world.js identity, dailyLife and visits. 24 of 26 events observed in neighbors.test.js. Goals and keepsakes are simple.",f4a7322
 15,A. Citizen intelligence and emotional attachment,Generational history — Preserve founding families and their contributions throughout historical progression.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
 16,B. Animation overhaul,Eight-directional walking animations.,3.2 Little Lives,partial,Mirroring by projection only,c548ef6
 17,B. Animation overhaul,Proper turning and stopping animations.,3.2 Little Lives,partial,Direction changes on segments,c548ef6
 18,B. Animation overhaul,Individual walking speeds and mannerisms.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-19,B. Animation overhaul,Visible handoffs between workers.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-20,B. Animation overhaul,Kneading dough and operating bakery ovens.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-21,B. Animation overhaul,"Planting, watering and harvesting animations.",3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-22,B. Animation overhaul,"Hammering, measuring and assembling construction materials.",3.2 Little Lives,partial,Tool swing only,c548ef6
+19,B. Animation overhaul,Visible handoffs between workers.,3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
+20,B. Animation overhaul,Kneading dough and operating bakery ovens.,3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
+21,B. Animation overhaul,"Planting, watering and harvesting animations.",3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
+22,B. Animation overhaul,"Hammering, measuring and assembling construction materials.",3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
 23,B. Animation overhaul,Sitting on benches and eating together.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-24,B. Animation overhaul,Conversational gestures and expressions.,3.2 Little Lives,partial,Supper poses,c548ef6
-25,B. Animation overhaul,Sleeping and waking animations.,3.2 Little Lives,partial,Sleep indicator,c548ef6
+24,B. Animation overhaul,Conversational gestures and expressions.,3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
+25,B. Animation overhaul,Sleeping and waking animations.,3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
 26,B. Animation overhaul,Residents opening and closing doors.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-27,B. Animation overhaul,Citizens carrying different loads with different postures.,3.2 Little Lives,partial,Cargo families,c548ef6
+27,B. Animation overhaul,Citizens carrying different loads with different postures.,3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
 28,B. Animation overhaul,Running for shelter during sudden rain.,3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
 29,B. Animation overhaul,"Animals stretching, sleeping, chasing and exploring.",3.2 Little Lives,deferred,No acceptance evidence for this checkpoint. See 3.2 Little Lives,c548ef6
-30,B. Animation overhaul,Collision avoidance and natural crowd spacing.,3.2 Little Lives,partial,Overlap culling only,c548ef6
-31,C. Terrain and environmental overhaul,Asymmetrical island generation.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+30,B. Animation overhaul,Collision avoidance and natural crowd spacing.,3.2 Little Lives,partial,"web/art.js contextual props and work poses, plus visual spacing. Full action clips and avoidance remain open.",f4a7322
+31,C. Terrain and environmental overhaul,Asymmetrical island generation.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
 32,C. Terrain and environmental overhaul,Multiple interconnected elevation levels.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 33,C. Terrain and environmental overhaul,Functional stairways that citizens actually use.,3.3 Living Landscapes,implemented/verified,"foundations.test.js • 1,468 legal crossings",c548ef6
-34,C. Terrain and environmental overhaul,Naturally curving rivers.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+34,C. Terrain and environmental overhaul,Naturally curving rivers.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
 35,C. Terrain and environmental overhaul,Tributaries and smaller streams.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 36,C. Terrain and environmental overhaul,Ponds with lily pads and fish.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-37,C. Terrain and environmental overhaul,Waterfall mist and changing foam.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-38,C. Terrain and environmental overhaul,Exposed cliff faces with geological layers.,3.3 Living Landscapes,partial,Layered shelf,c548ef6
-39,C. Terrain and environmental overhaul,Small caves underneath the island.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-40,C. Terrain and environmental overhaul,Hanging roots and vegetation.,3.3 Living Landscapes,partial,Existing foliage,c548ef6
-41,C. Terrain and environmental overhaul,Forest clearings instead of continuous tree borders.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-42,C. Terrain and environmental overhaul,Grass that wears away along frequently traveled routes.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-43,C. Terrain and environmental overhaul,Roads that develop naturally through repeated use.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+37,C. Terrain and environmental overhaul,Waterfall mist and changing foam.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+38,C. Terrain and environmental overhaul,Exposed cliff faces with geological layers.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+39,C. Terrain and environmental overhaul,Small caves underneath the island.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+40,C. Terrain and environmental overhaul,Hanging roots and vegetation.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+41,C. Terrain and environmental overhaul,Forest clearings instead of continuous tree borders.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+42,C. Terrain and environmental overhaul,Grass that wears away along frequently traveled routes.,3.3 Living Landscapes,partial,web/world.js tracks traffic and uses brick for paths. industries.test.js checks paving.,f4a7322
+43,C. Terrain and environmental overhaul,Roads that develop naturally through repeated use.,3.3 Living Landscapes,partial,web/world.js tracks traffic and uses brick for paths. industries.test.js checks paving.,f4a7322
 44,C. Terrain and environmental overhaul,Fallen leaves accumulating throughout autumn.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 45,C. Terrain and environmental overhaul,Snow accumulating on roofs and paths.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-46,C. Terrain and environmental overhaul,Frozen sections of the river.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+46,C. Terrain and environmental overhaul,Frozen sections of the river.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
 47,C. Terrain and environmental overhaul,Seasonal wildflowers.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-48,C. Terrain and environmental overhaul,Moving cloud shadows.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-49,C. Terrain and environmental overhaul,Distant floating islands.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+48,C. Terrain and environmental overhaul,Moving cloud shadows.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+49,C. Terrain and environmental overhaul,Distant floating islands.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
 50,C. Terrain and environmental overhaul,Expandable neighboring land connected by bridges.,3.3 Living Landscapes,partial,Six river plots,c548ef6
-51,D. Architecture and building functionality,Multiple architectural variants for every building.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-52,D. Architecture and building functionality,Different roof shapes and materials.,3.3 Living Landscapes,partial,Existing art atlas,c548ef6
-53,D. Architecture and building functionality,Functional chimneys connected to active workplaces.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+51,D. Architecture and building functionality,Multiple architectural variants for every building.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+52,D. Architecture and building functionality,Different roof shapes and materials.,3.3 Living Landscapes,partial,"Compare docs/living/ridge.jpg, winter.jpg and industry.jpg. Regional outlines and sprites use shared plot topology.",f4a7322
+53,D. Architecture and building functionality,Functional chimneys connected to active workplaces.,3.3 Living Landscapes,partial,web/art.js operation and building draw state changes. See docs/living/industry.jpg. No full interiors.,f4a7322
 54,D. Architecture and building functionality,Opening and closing shop shutters.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-55,D. Architecture and building functionality,Market stalls that visibly fill and empty.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+55,D. Architecture and building functionality,Market stalls that visibly fill and empty.,3.3 Living Landscapes,partial,web/art.js operation and building draw state changes. See docs/living/industry.jpg. No full interiors.,f4a7322
 56,D. Architecture and building functionality,Lumber yards with actual wood stockpiles.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-57,D. Architecture and building functionality,Warehouses that visibly reflect inventory.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-58,D. Architecture and building functionality,Construction scaffolding and individual construction stages.,3.3 Living Landscapes,partial,Scaffold and progress,c548ef6
+57,D. Architecture and building functionality,Warehouses that visibly reflect inventory.,3.3 Living Landscapes,partial,web/art.js operation and building draw state changes. See docs/living/industry.jpg. No full interiors.,f4a7322
+58,D. Architecture and building functionality,Construction scaffolding and individual construction stages.,3.3 Living Landscapes,partial,web/art.js operation and building draw state changes. See docs/living/industry.jpg. No full interiors.,f4a7322
 59,D. Architecture and building functionality,Gardens that reflect the occupants' personalities.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 60,D. Architecture and building functionality,Residents hanging laundry outside.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-61,D. Architecture and building functionality,Seasonal building decorations.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-62,D. Architecture and building functionality,Visible building interiors when selected.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+61,D. Architecture and building functionality,Seasonal building decorations.,3.3 Living Landscapes,partial,web/art.js operation and building draw state changes. See docs/living/industry.jpg. No full interiors.,f4a7322
+62,D. Architecture and building functionality,Visible building interiors when selected.,3.3 Living Landscapes,partial,web/art.js operation and building draw state changes. See docs/living/industry.jpg. No full interiors.,f4a7322
 63,D. Architecture and building functionality,Customizable shop names and signs.,3.3 Living Landscapes,partial,Building names,c548ef6
 64,D. Architecture and building functionality,Bridges with different architectural styles.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 65,D. Architecture and building functionality,Preservation of historical buildings across eras.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 66,E. Economic simulation,Reserve storage space before dispatching workers.,3.1 Foundations / 3.5 Civilization,implemented/verified,foundations.test.js • concurrent last slot,c548ef6
 67,E. Economic simulation,Prevent meaningless deliveries.,3.1 Foundations / 3.5 Civilization,implemented/verified,"foundations.test.js • 526 credited loads, no empty returns counted",c548ef6
-68,E. Economic simulation,Introduce actual supply and demand.,3.1 Foundations / 3.5 Civilization,partial,"Deficits drive dispatch, basic surplus use",c548ef6
-69,E. Economic simulation,Household consumption of different goods.,3.1 Foundations / 3.5 Civilization,partial,"Bread, food and surplus upkeep",c548ef6
+68,E. Economic simulation,Introduce actual supply and demand.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
+69,E. Economic simulation,Household consumption of different goods.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
 70,E. Economic simulation,Direct deliveries between workplaces.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
 71,E. Economic simulation,Merchant visitors with changing requests.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
-72,E. Economic simulation,Trade between neighboring settlements.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
-73,E. Economic simulation,Seasonal agricultural production.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
-74,E. Economic simulation,Worker specialization and experience bonuses.,3.1 Foundations / 3.5 Civilization,partial,Preferred roles and proficiency,c548ef6
+72,E. Economic simulation,Trade between neighboring settlements.,3.1 Foundations / 3.5 Civilization,implemented/verified,"islands.test.js verifies four recipes, debited exports, reserved returns and mid-trip reload. See docs/living/harbor.jpg.",f4a7322
+73,E. Economic simulation,Seasonal agricultural production.,3.1 Foundations / 3.5 Civilization,partial,Seasonal production adjustment in web/world.js. Crop-specific calendars remain open.,f4a7322
+74,E. Economic simulation,Worker specialization and experience bonuses.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
 75,E. Economic simulation,Building maintenance and voluntary repair work.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
-76,E. Economic simulation,Meaningful housing benefits.,3.1 Foundations / 3.5 Civilization,partial,Bed fallback slows recovery,c548ef6
+76,E. Economic simulation,Meaningful housing benefits.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
 77,E. Economic simulation,Employment preferences that workers actually respect.,3.1 Foundations / 3.5 Civilization,partial,"Scoring bonus, no guaranteed job",c548ef6
 78,E. Economic simulation,Resource production and consumption graphs.,3.1 Foundations / 3.5 Civilization,implemented/verified,docs/brand/ledger.jpg • 30-sample production and consumption history,c548ef6
 79,E. Economic simulation,Visible production bottlenecks.,3.1 Foundations / 3.5 Civilization,partial,Next batch status,c548ef6
-80,E. Economic simulation,Economic differences between districts.,3.1 Foundations / 3.5 Civilization,partial,District yield bonus,c548ef6
-81,E. Economic simulation,Exportable surplus goods.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
+80,E. Economic simulation,Economic differences between districts.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
+81,E. Economic simulation,Exportable surplus goods.,3.1 Foundations / 3.5 Civilization,implemented/verified,"islands.test.js verifies four recipes, debited exports, reserved returns and mid-trip reload. See docs/living/harbor.jpg.",f4a7322
 82,E. Economic simulation,Optional town improvement projects funded through taxes or trade.,3.1 Foundations / 3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.5 Civilization,c548ef6
-83,E. Economic simulation,Meaningful research prerequisites.,3.1 Foundations / 3.5 Civilization,partial,Active facility service required for era research,c548ef6
-84,E. Economic simulation,Historical eras requiring functioning institutions.,3.1 Foundations / 3.5 Civilization,implemented/verified,journey.js + foundations.test.js • shells blocked,c548ef6
-85,E. Economic simulation,Leisure activities when production needs are satisfied.,3.1 Foundations / 3.5 Civilization,partial,Visits and idle rests,c548ef6
+83,E. Economic simulation,Meaningful research prerequisites.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
+84,E. Economic simulation,Historical eras requiring functioning institutions.,3.1 Foundations / 3.5 Civilization,implemented/verified,journey.js reaches Garden age with real cargo and working institutions. foundations.test.js rejects empty institutions.,f4a7322
+85,E. Economic simulation,Leisure activities when production needs are satisfied.,3.1 Foundations / 3.5 Civilization,partial,"industries.test.js and neighbors.test.js exercise consumption, workshop inputs, visits and job skills. Central warehouse remains.",f4a7322
 86,"F. Lighting, atmosphere and weather",Directional sunlight and moving shadows.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-87,"F. Lighting, atmosphere and weather",Individual illuminated window panes.,3.3 Living Landscapes,partial,Light overlays only,c548ef6
-88,"F. Lighting, atmosphere and weather",Lantern light spilling onto nearby cobblestones.,3.3 Living Landscapes,partial,Lantern halos,c548ef6
+87,"F. Lighting, atmosphere and weather",Individual illuminated window panes.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
+88,"F. Lighting, atmosphere and weather",Lantern light spilling onto nearby cobblestones.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
 89,"F. Lighting, atmosphere and weather",Reflections of buildings in water.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-90,"F. Lighting, atmosphere and weather",Puddles that remain after rain.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-91,"F. Lighting, atmosphere and weather",Water dripping from roof edges.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-92,"F. Lighting, atmosphere and weather",Morning fog moving through the valley.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+90,"F. Lighting, atmosphere and weather",Puddles that remain after rain.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
+91,"F. Lighting, atmosphere and weather",Water dripping from roof edges.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
+92,"F. Lighting, atmosphere and weather",Morning fog moving through the valley.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
 93,"F. Lighting, atmosphere and weather",Chimney smoke affected by wind.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 94,"F. Lighting, atmosphere and weather",Different cloud formations.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-95,"F. Lighting, atmosphere and weather",Sunset lighting that gradually illuminates streetlamps.,3.3 Living Landscapes,partial,Sunset light threshold,c548ef6
+95,"F. Lighting, atmosphere and weather",Sunset lighting that gradually illuminates streetlamps.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
 96,"F. Lighting, atmosphere and weather",Fireflies concentrated near water and gardens.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 97,"F. Lighting, atmosphere and weather",Occasional shooting stars.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 98,"F. Lighting, atmosphere and weather",Falling flower petals during spring.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-99,"F. Lighting, atmosphere and weather",Dynamic weather transitions.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+99,"F. Lighting, atmosphere and weather",Dynamic weather transitions.,3.3 Living Landscapes,partial,"web/art.js weather and activity effects. Compare docs/living/night.jpg, sunset.jpg and rain.jpg. No full light transport.",f4a7322
 100,"F. Lighting, atmosphere and weather",Optional synchronization with the computer's local time.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-101,G. Desktop integration,A genuinely expandable horizontal civilization.,3.4 Your World,partial,"Paged streets, not continuous scrolling",c548ef6
-102,G. Desktop integration,Adjustable strip height.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-103,G. Desktop integration,District scrolling across the desktop.,3.4 Your World,partial,Street pages,c548ef6
-104,G. Desktop integration,Pin a favorite citizen to the visible area.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-105,G. Desktop integration,Compact pause and speed controls.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-106,G. Desktop integration,Remember camera positions between modes.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-107,G. Desktop integration,Dedicated lightweight Tiny-mode artwork.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+101,G. Desktop integration,A genuinely expandable horizontal civilization.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
+102,G. Desktop integration,Adjustable strip height.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
+103,G. Desktop integration,District scrolling across the desktop.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
+104,G. Desktop integration,Pin a favorite citizen to the visible area.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
+105,G. Desktop integration,Compact pause and speed controls.,3.4 Your World,implemented/verified,Pause and speed visible in docs/living/strip.jpg with existing simulation actions.,f4a7322
+106,G. Desktop integration,Remember camera positions between modes.,3.4 Your World,implemented/verified,interface.test.js checks retained pan and zoom across Strip round trip.,f4a7322
+107,G. Desktop integration,Dedicated lightweight Tiny-mode artwork.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
 108,G. Desktop integration,Automatic battery-saving mode.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
 109,G. Desktop integration,Optional hiding during fullscreen applications.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
 110,G. Desktop integration,Adjustable transparency.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
@@ -115,72 +115,72 @@ ID,Report category,Proposed improvement,Suggested stage,Status,Acceptance eviden
 114,G. Desktop integration,A distraction-free study mode.,3.4 Your World,partial,View mode and focus timer,c548ef6
 115,G. Desktop integration,Optional launch at startup.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
 116,G. Desktop integration,A quick-access task list.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-117,G. Desktop integration,Multiple compact interface themes.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-118,G. Desktop integration,A minimal mode with no visible interface.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+117,G. Desktop integration,Multiple compact interface themes.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
+118,G. Desktop integration,A minimal mode with no visible interface.,3.4 Your World,partial,"Strip, district filter, height, paging and Tiny in main.swift and web/ui.js. See docs/living/strip.jpg and tiny.jpg. Multi-display behavior pending.",f4a7322
 119,G. Desktop integration,Automatic restoration after sleep.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
 120,G. Desktop integration,A meaningful welcome-back summary.,3.4 Your World,partial,Elapsed tick summary,c548ef6
-121,H. Productivity integration — the biggest opportunity,Personal project monuments.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-122,H. Productivity integration — the biggest opportunity,Focus sessions that fund construction projects.,3.4 Your World,partial,Spend focus sparks on great works,c548ef6
-123,H. Productivity integration — the biggest opportunity,A personal study garden.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+121,H. Productivity integration — the biggest opportunity,Personal project monuments.,3.4 Your World,implemented/verified,interface.test.js verifies assisted and ordinary landmark builds. See docs/living/project.jpg.,f4a7322
+122,H. Productivity integration — the biggest opportunity,Focus sessions that fund construction projects.,3.4 Your World,implemented/verified,interface.test.js verifies assisted and ordinary landmark builds. See docs/living/project.jpg.,f4a7322
+123,H. Productivity integration — the biggest opportunity,A personal study garden.,3.4 Your World,partial,"Five designs, private project categories, completion day and rolling session count. No illustrated weekly review.",f4a7322
 124,H. Productivity integration — the biggest opportunity,Completed tasks contributing to town improvements.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-125,H. Productivity integration — the biggest opportunity,Custom productivity categories.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-126,H. Productivity integration — the biggest opportunity,Weekly illustrated progress reports.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+125,H. Productivity integration — the biggest opportunity,Custom productivity categories.,3.4 Your World,partial,"Five designs, private project categories, completion day and rolling session count. No illustrated weekly review.",f4a7322
+126,H. Productivity integration — the biggest opportunity,Weekly illustrated progress reports.,3.4 Your World,partial,"Five designs, private project categories, completion day and rolling session count. No illustrated weekly review.",f4a7322
 127,H. Productivity integration — the biggest opportunity,A library containing completed projects.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
 128,H. Productivity integration — the biggest opportunity,Citizens celebrating meaningful accomplishments.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-129,H. Productivity integration — the biggest opportunity,Personalized landmarks for major milestones.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+129,H. Productivity integration — the biggest opportunity,Personalized landmarks for major milestones.,3.4 Your World,partial,"Five designs, private project categories, completion day and rolling session count. No illustrated weekly review.",f4a7322
 130,H. Productivity integration — the biggest opportunity,A customizable productivity calendar.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
-131,H. Productivity integration — the biggest opportunity,Focus sessions that visibly advance building construction.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+131,H. Productivity integration — the biggest opportunity,Focus sessions that visibly advance building construction.,3.4 Your World,partial,"Five designs, private project categories, completion day and rolling session count. No illustrated weekly review.",f4a7322
 132,H. Productivity integration — the biggest opportunity,Optional study music and environmental soundscapes.,3.4 Your World,partial,Procedural ambience,c548ef6
-133,H. Productivity integration — the biggest opportunity,A history of completed goals.,3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.4 Your World,c548ef6
+133,H. Productivity integration — the biggest opportunity,A history of completed goals.,3.4 Your World,partial,"Five designs, private project categories, completion day and rolling session count. No illustrated weekly review.",f4a7322
 134,H. Productivity integration — the biggest opportunity,Separate personal tasks from temporary demonstration worlds.,3.4 Your World,implemented/verified,interface.test.js • task and timer isolation,c548ef6
-135,H. Productivity integration — the biggest opportunity,"Offline, private productivity tracking.",3.4 Your World,partial,Local tasks included in save exports,c548ef6
+135,H. Productivity integration — the biggest opportunity,"Offline, private productivity tracking.",3.4 Your World,implemented/verified,"interface.test.js checks private tasks, names and goals stay out of publicWorld. Local backups remain private by design.",f4a7322
 136,I. Interface and onboarding,Completely illustrated journal interface.,3.1 Foundations / 3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.4 Your World,c548ef6
 137,I. Interface and onboarding,Hand-drawn resource icons replacing generic symbols.,3.1 Foundations / 3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.4 Your World,c548ef6
-138,I. Interface and onboarding,Individual citizen biography pages.,3.1 Foundations / 3.4 Your World,partial,"Live profile, favorite and skills",c548ef6
+138,I. Interface and onboarding,Individual citizen biography pages.,3.1 Foundations / 3.4 Your World,partial,"Resident notes, recipes, placement preview and port shortages in web/ui.js. Some panels refresh only away from focus.",f4a7322
 139,I. Interface and onboarding,Meaningful animated skill progression.,3.1 Foundations / 3.4 Your World,partial,Skill tally only,c548ef6
-140,I. Interface and onboarding,Interactive production-chain diagrams.,3.1 Foundations / 3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.4 Your World,c548ef6
-141,I. Interface and onboarding,Better building placement previews.,3.1 Foundations / 3.4 Your World,deferred,No acceptance evidence for this checkpoint. See 3.1 Foundations / 3.4 Your World,c548ef6
-142,I. Interface and onboarding,Clear explanations of missing resources.,3.1 Foundations / 3.4 Your World,partial,Shortage counts and capacity,c548ef6
+140,I. Interface and onboarding,Interactive production-chain diagrams.,3.1 Foundations / 3.4 Your World,partial,"Resident notes, recipes, placement preview and port shortages in web/ui.js. Some panels refresh only away from focus.",f4a7322
+141,I. Interface and onboarding,Better building placement previews.,3.1 Foundations / 3.4 Your World,partial,"Resident notes, recipes, placement preview and port shortages in web/ui.js. Some panels refresh only away from focus.",f4a7322
+142,I. Interface and onboarding,Clear explanations of missing resources.,3.1 Foundations / 3.4 Your World,partial,"Resident notes, recipes, placement preview and port shortages in web/ui.js. Some panels refresh only away from focus.",f4a7322
 143,I. Interface and onboarding,First-sale and first-harvest celebrations.,3.1 Foundations / 3.4 Your World,partial,Milestones and brief celebration,c548ef6
 144,I. Interface and onboarding,A named citizen who guides the tutorial.,3.1 Foundations / 3.4 Your World,partial,Kile guides without occupying a bed,c548ef6
 145,I. Interface and onboarding,Save-slot thumbnails and timestamps.,3.1 Foundations / 3.4 Your World,implemented/verified,docs/brand/gallery.jpg • layout and timestamp,c548ef6
 146,I. Interface and onboarding,Permanent recovery backups before imports and resets.,3.1 Foundations / 3.4 Your World,implemented/verified,interface.test.js • restoration after reset and repeated saves,c548ef6
 147,I. Interface and onboarding,A permanent Willowbend starting option.,3.1 Foundations / 3.4 Your World,implemented/unverified,web/ui.js • first empty slot and no overwrite,c548ef6
-148,I. Interface and onboarding,Consistent real-time information across every panel.,3.1 Foundations / 3.4 Your World,partial,"Live biography and inventory, hover can delay other lists",c548ef6
+148,I. Interface and onboarding,Consistent real-time information across every panel.,3.1 Foundations / 3.4 Your World,partial,"Resident notes, recipes, placement preview and port shortages in web/ui.js. Some panels refresh only away from focus.",f4a7322
 149,I. Interface and onboarding,Adjustable text size.,3.1 Foundations / 3.4 Your World,implemented/unverified,"web/book.css • reading panel, guide and footer",c548ef6
 150,I. Interface and onboarding,A searchable encyclopedia explaining every system.,3.1 Foundations / 3.4 Your World,partial,Seven searchable lessons,c548ef6
-151,J. Sound design,Flowing river ambience.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-152,J. Sound design,Individual bird species.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-153,J. Sound design,Footsteps based on different surfaces.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-154,J. Sound design,Distant market conversations.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-155,J. Sound design,Bakery oven crackling.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-156,J. Sound design,Windmill machinery.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+151,J. Sound design,Flowing river ambience.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+152,J. Sound design,Individual bird species.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+153,J. Sound design,Footsteps based on different surfaces.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+154,J. Sound design,Distant market conversations.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+155,J. Sound design,Bakery oven crackling.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+156,J. Sound design,Windmill machinery.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
 157,J. Sound design,Rain hitting different roof materials.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-158,J. Sound design,Morning and evening bells.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-159,J. Sound design,Seasonal instrumental music.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-160,J. Sound design,Nighttime crickets and owls.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-161,J. Sound design,Spatial audio based on camera position.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-162,J. Sound design,"Individual music, environment and interface volume sliders.",3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
+158,J. Sound design,Morning and evening bells.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+159,J. Sound design,Seasonal instrumental music.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+160,J. Sound design,Nighttime crickets and owls.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+161,J. Sound design,Spatial audio based on camera position.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+162,J. Sound design,"Individual music, environment and interface volume sliders.",3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
 163,J. Sound design,Unique sounds for major accomplishments.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
 164,J. Sound design,Dynamic music based on civilization development.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-165,J. Sound design,A quiet nighttime sound profile.,3.3 Living Landscapes,deferred,No acceptance evidence for this checkpoint. See 3.3 Living Landscapes,c548ef6
-166,K. Long-term progression and replayability,Multiple starting biomes.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-167,K. Long-term progression and replayability,Distinct island generation seeds.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-168,K. Long-term progression and replayability,Different cultural architectural styles.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
+165,J. Sound design,A quiet nighttime sound profile.,3.3 Living Landscapes,partial,"Procedural audio in web/ui.js soundscape. interface.test.js checks gain, mute and focus. Listening and mix review pending.",f4a7322
+166,K. Long-term progression and replayability,Multiple starting biomes.,3.5 Civilization,partial,"Region choice changes rim, vegetation and cabin art. See docs/living/ridge.jpg. Regional ecology remains limited.",f4a7322
+167,K. Long-term progression and replayability,Distinct island generation seeds.,3.5 Civilization,partial,"Region choice changes rim, vegetation and cabin art. See docs/living/ridge.jpg. Regional ecology remains limited.",f4a7322
+168,K. Long-term progression and replayability,Different cultural architectural styles.,3.5 Civilization,partial,"Region choice changes rim, vegetation and cabin art. See docs/living/ridge.jpg. Regional ecology remains limited.",f4a7322
 169,K. Long-term progression and replayability,Optional civilization specializations.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
 170,K. Long-term progression and replayability,Annual festivals.,3.5 Civilization,partial,Era gathering each day,c548ef6
-171,K. Long-term progression and replayability,A historical museum of player accomplishments.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-172,K. Long-term progression and replayability,A civilization timeline.,3.5 Civilization,partial,Milestones,c548ef6
-173,K. Long-term progression and replayability,Historical maps showing settlement growth.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-174,K. Long-term progression and replayability,Animated time-lapse replays.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-175,K. Long-term progression and replayability,A screenshot and postcard studio.,3.5 Civilization,partial,Optional postcard credit,c548ef6
-176,K. Long-term progression and replayability,Custom town flags.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
+171,K. Long-term progression and replayability,A historical museum of player accomplishments.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
+172,K. Long-term progression and replayability,A civilization timeline.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
+173,K. Long-term progression and replayability,Historical maps showing settlement growth.,3.5 Civilization,implemented/verified,islands.test.js checks retained map history. Corrected placement in docs/living/history.jpg.,f4a7322
+174,K. Long-term progression and replayability,Animated time-lapse replays.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
+175,K. Long-term progression and replayability,A screenshot and postcard studio.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
+176,K. Long-term progression and replayability,Custom town flags.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
 177,K. Long-term progression and replayability,Decorative furniture placement.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
 178,K. Long-term progression and replayability,Regional wildlife.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-179,K. Long-term progression and replayability,Unlockable neighboring islands.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-180,K. Long-term progression and replayability,A peaceful creative sandbox mode.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-181,K. Long-term progression and replayability,Optional challenge scenarios.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-182,K. Long-term progression and replayability,Trade caravans.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
+179,K. Long-term progression and replayability,Unlockable neighboring islands.,3.5 Civilization,implemented/verified,Completing a harbor opens Fern Key. islands.test.js opens it from normal Willowbend stock.,f4a7322
+180,K. Long-term progression and replayability,A peaceful creative sandbox mode.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
+181,K. Long-term progression and replayability,Optional challenge scenarios.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
+182,K. Long-term progression and replayability,Trade caravans.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322
 183,K. Long-term progression and replayability,A legendary architectural project for every era.,3.5 Civilization,partial,Cloud gardens,c548ef6
 184,K. Long-term progression and replayability,Citizen family trees.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
-185,K. Long-term progression and replayability,A yearly illustrated civilization yearbook.,3.5 Civilization,deferred,No acceptance evidence for this checkpoint. See 3.5 Civilization,c548ef6
+185,K. Long-term progression and replayability,A yearly illustrated civilization yearbook.,3.5 Civilization,partial,"Museum, map replay, captions, flag colors, Studio supplies, four-order challenge and sea trade. See preview.py and islands.test.js. No land caravan or illustrated annual book.",f4a7322

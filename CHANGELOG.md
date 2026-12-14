@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+[Living World preview](LIVING_REPORT.md) adds seven production buildings, resident activities, seasonal scenery, private project sites, desktop views, Fern Key exchange, daily maps and a yearbook.
+
 ## Hearth 3.1.0 alpha · Build 31
 
 - Unseen Interactive launch, Kile app icon, title, tutorial, guide, credits and optional postcard attribution.

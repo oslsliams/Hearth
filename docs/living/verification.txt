@@ -1,0 +1,11 @@
+PASS 1173 assertions. 21,600 ticks at 30 residents in 1405 ms. Save 69913 chars.
+PASS two Willowbend days, households, social and animal encounters, reservations, delivery, deterministic reload
+PASS progression, district and 32-plot map • 10 people / 1800 ticks in 30 ms • 30 people / 1800 ticks in 108 ms • 50 people / 1800 ticks in 197 ms • 100 people / 1800 ticks in 548 ms
+PASS {"total":561,"empty":0,"partial":0,"units":1631,"crossings":1830,"illegal":0,"moves":16464,"favorites":["5","7","6","0","9","0","2","1","1","4"],"pairs":44,"ledger":[377,351,248,408,266,0,802,536,536,0,0,0,0,0,0,0,0],"consumed":[150,111,0,147,0,0,536,268,268,0,0,0,0,0,0,0,0]}
+PASS industries 472,282,508,212,196,248,696 used 282,88,318,19,3,58,503
+{"roles":["Miller","Farmer","Gardener","Forester","Baker","Trader","Explorer","Stone picker","Woodcutter"],"daily":[["Outbound","Working","Cargo","Resting","Visiting","Returning","Supper","Sleeping"],["Outbound","Working","Cargo","Resting","Visiting","Returning","Supper","Sleeping"]],"visits":24,"letters":27,"busy":16021,"leisure":28207,"rest":15772,"teachers":6}
+PASS 4 exchange routes, guarded port, mid-voyage saves, yearbook and ordinary Willowbend trade 1307/1380/1464
+PASS 10 days x six seeds [seed,loads,letters,snapshots] [[17,1018,27,11],[448,1016,27,11],[1792,1017,27,11],[2107,1015,27,11],[39123,1019,27,11],[49999,1017,30,11]] plus 10-column ledger migration
+PASS live tour entry and exit, resizing and stock drawer
+PASS projects, privacy, camera, Studio grants, Museum, History, town flag, mixer gain, mute, quiet focus
+[{"town":"Willowbend","people":10,"buildings":10,"samples":881,"errors":0,"clicks":180,"wrong":0},{"town":"Orchard Reach","people":30,"buildings":26,"samples":704,"errors":0,"clicks":180,"wrong":0},{"town":"Highgarden","people":100,"buildings":26,"samples":1520,"errors":0,"clicks":180,"wrong":0}]

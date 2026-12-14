@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+web/crafts.png is a generated original sprite sheet for Hearth industries, the harbor, projects and regional cabins. Audio is synthesized locally. Existing studio marks are unchanged.
+
 ## Foundations assets
 
 Unseen Interactive supplied the official brand kit and Kile material for this project. The original horizontal PNG, kile-wave.gif and reduced-size copy of kile-hero-transparent.png are retained for studio use. No third-party reuse license is granted here. Kile.png is AI-assisted Hearth-specific icon art based on the supplied hero. Hearth.png and Hearth.icns are package derivatives. See BRAND_INTEGRATION.md for provenance. Reference links are study material only.

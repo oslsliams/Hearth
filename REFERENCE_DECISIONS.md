@@ -1,3 +1,7 @@
+## Living World · Build 35
+
+Floating island references informed the rim and satellite trade route. The rainy village and market references informed wet surfaces and workplace activity. See [native captures](LIVING_REPORT.md#verification).
+
 # Reference decisions · Foundations
 
 [Master index](docs/Reference_Index.csv) · [Original 169](HEARTH_3_REFERENCE_LIBRARY.md) · [Development folder](https://drive.google.com/drive/folders/1xHuarhLr0ooGSPxYVhcw79juQD3fhXCK) · [Kile](https://drive.google.com/drive/folders/1jFfQxAM4eHty11YGNf90mLQCFuoi8K3a)
