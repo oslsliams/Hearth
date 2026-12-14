@@ -22,7 +22,7 @@ function surface(width,height){
 function loadArt(done){
  let loaded=0
  if(typeof Image=='undefined')return
- for(let name of ['places','grove','folk','eras']){
+ for(let name of ['places','grove','folk','eras','crafts']){
   let img=new Image()
   img.onload=()=>{
    let c=surface(img.width,img.height),ctx=c.getContext('2d')
@@ -222,6 +222,7 @@ function building(h){
   g.save();g.beginPath();g.rect(-65,-s*(1-h.left/h.total),130,130);g.clip()
  }
  if(n===6&&h.i!=null)millTower()
+ else if(n>=27)stamp('crafts',n-27,0,6,s*.92)
  else if(n>=15)stamp('eras',n-15+Math.floor((n-15)/3),0,7,s)
  else {
   g.save()
@@ -266,7 +267,7 @@ function active(h){
 }
 function operation(h,s){
  let hot=active(h),n=h.k
- if(hot&&[5,7,18].includes(n))smoke(11,-s*.78)
+ if(hot&&[5,7,18,28,32].includes(n))smoke(11,-s*.78)
  if(n==7&&hot){
   halo(-13,-15,22,'#ff8729cc')
   for(let i=0;i<3;i++)oval('#f9c367',12+i*5,-6,3,2)

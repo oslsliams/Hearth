@@ -76,7 +76,7 @@ function topbar(){
  let dayPart=w.clock%600;info+=' · '+(dayPart<140?'Morning':dayPart<414?'Afternoon':dayPart<500?'Evening':'Night')
  $('#pauseMark').hidden=!w.paused||mode!=='town'||observing||!!tab
  $('#title').innerHTML='<svg class="seal" viewBox="0 0 48 52"><path fill="#47283a" d="M24 1L45 11V35L24 51 3 35V11Z"/><path fill="#b95a38" d="M24 7Q27 17 34 21L37 30Q36 40 24 43Q7 39 12 24L18 16V25Z"/><path fill="#ffd279" d="M16 32L24 24 32 32H29V38H25V33H22V38H18V32Z"/></svg><div><h1>'+name+'</h1><small>'+info+'</small></div>'
- $('#stats').innerHTML=goods.map((s,i)=>i>=5&&!w.fullStock?'':'<span><i>'+['▰','◆','❧','◉','✧','▤','♧','◒','◓','✦'][i]+'</i>'+s+' <b>'+w.stock[i]+'</b></span>').join('')+'<span><i>⌂</i>Beds <b>'+w.people.length+'/'+beds()+'</b></span>'+btn('pantry',w.fullStock?'Fewer goods':'All goods +')
+ $('#stats').innerHTML=goods.map((s,i)=>i>=5&&!w.fullStock?'':'<span><i>'+['▰','◆','❧','◉','✧','▤','♧','◒','◓','✦','●','▤','▧','▥','⌑','⚙','☀'][i]+'</i>'+s+' <b>'+w.stock[i]+'</b></span>').join('')+'<span><i>⌂</i>Beds <b>'+w.people.length+'/'+beds()+'</b></span>'+btn('pantry',w.fullStock?'Fewer goods':'All goods +')
  $('#ribbon').innerHTML=mode=='strip'?name+'　 •　 '+info+'　 •　 '+w.people.length+' residents　 •　 '+w.stock[2]+' food　 •　 '+w.stock[8]+' bread':''
  let toolbar=(parked&&mode=='town'?btn('returnTour','End tour','gold'):'')+(native?'<button id="grip" title="Move window">⠿</button>':'')+(mode=='town'?btn('pause',w.paused?'Play':'Pause')+btn('speed',w.speed+'×')+btn('mode5','Island')+btn('mode6','Strip')+btn('mode7','Tiny')+btn('photo','Postcard'):btn('mode4','Town'))+(w.timer?btn('timer',timerText(),'gold'):'')
  if(mode==='strip'&&w.houses.length>11)toolbar=btn('street','Street '+(stripPage+1)+' / '+Math.ceil(w.houses.length/11)+' ›')+toolbar
@@ -145,7 +145,7 @@ function body(){
  case 'Ledger':return '<small>Stock on hand · per-good limit. Green shows production and rust shows consumption each minute at 1×. Totals start with this ledger.</small>'+pantry()+btn('Economy','Back')
  case 'Guide':return companion()+'<p>Ask Kile about your village.</p>'+input('search','','Search field notes')+'<div id="answers">'+lessonsFor('')+'</div>'+btn('guide','Replay tutorial')
  case 'Name':return input('name',w.name)+btn('named','Settle here','gold')
- case 'Build':return '<small>Choose a building, then a meadow plot. Construction uses shared supplies.</small>'+plans.map((p,i)=>([0,15,18,21,24].includes(i)?'<h3>'+({0:'Village',15:'Renaissance',18:'Industrial',21:'Modern',24:'Garden age'})[i]+'</h3>':'')+btn('buy'+i,thumb(i)+'<div>'+p[0]+'<br><small>'+p[1]+' wood · '+p[2]+' stone<br>'+p[3]+'</small>'+(p[7]!=null&&!w.tech.includes(p[7])?'<br><b>Needs '+studies[p[7]][0]+'</b>':'')+'</div>','item',!allowed(i))).join('')
+ case 'Build':return '<small>Choose a building, then a meadow plot. Construction uses shared supplies.</small>'+plans.map((p,i)=>([0,15,18,21,24,27].includes(i)?'<h3>'+({0:'Village',15:'Renaissance',18:'Industrial',21:'Modern',24:'Garden age',27:'Crafts & industry'})[i]+'</h3>':'')+btn('buy'+i,thumb(i)+'<div>'+p[0]+'<br><small>'+p[1]+' wood · '+p[2]+' stone<br>'+p[3]+'</small>'+(p[7]!=null&&!w.tech.includes(p[7])?'<br><b>Needs '+studies[p[7]][0]+'</b>':'')+'</div>','item',!allowed(i))).join('')
  case 'People':return listPeople()
  case 'Resident':{
   let c=w.people[who],f=favoriteOf(c)
@@ -176,6 +176,8 @@ function body(){
  }
 }
 function outputStatus(h){
+ if(h.left&&h.materials&&!h.supplied)return 'Waiting for construction supplies'
+ if(h.k===33&&w.clock%600>=440)return 'Waiting for daylight'
  if(h.left)return h.left+' work left'+(w.routines&&w.clock%600>=492?' · Builders return at sunrise':'')
  if(h.paused)return 'Production paused'
  let p=plans[h.k],reasons=Object.entries(p[5]||{}).filter(([k,n])=>n>w.stock[k]).map(([k,n])=>'Needs '+(n-w.stock[k])+' more '+goods[k])
@@ -430,8 +432,8 @@ function boot(){
  reveal()
  $('#stage').textContent='Preparing landscape…'
  afterPaint(()=>loadArt((done,name)=>{
-  $('#stage').textContent='Preparing village art · '+done+' of 4'
-  if(done===4){
+  $('#stage').textContent='Preparing village art · '+done+' of 5'
+  if(done===5){
    $('#stage').textContent='Opening the valley…'
    afterPaint(start)
   }
