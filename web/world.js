@@ -27,6 +27,7 @@ const gates=[9,15,19,23]
 function needs(i){
  if(i<4)return []
  let list=[]
+ if(i===7&&!w.isle?.trips)list.push('Return from Fern Key with cargo')
  if(w.lockEra)list.push('Unlock era changes')
  if(!village()||beds()<w.people.length)list.push('House everyone in a village')
  for(let k of [5,8,...gates.slice(0,i-3)])if(!w.houses.some(h=>h.k===k&&!h.left&&!h.paused&&h.served>0))list.push('Deliver from '+plans[k][0])
@@ -143,7 +144,7 @@ function findRoute(a,b){
 // Stock leaves the store on dispatch. Orders reserve space, never physical goods.
 const emptyCounts=()=>goods.map(()=>0)
 function physical(){
- let a=w.stock.slice();a[0]+=w.salvage||0
+ let a=w.stock.map((n,k)=>n+regionalUnits(w,k));a[0]+=w.salvage||0
  for(let c of w.people)for(let bag of [c.inputs,c.cargo])for(let [k,n] of Object.entries(bag||{}))a[k]+=n
  return a
 }
@@ -158,6 +159,7 @@ function claims(){
   for(let [k,n] of Object.entries(c.order?.output||c.cargo||{}))inbound[k]+=n
   for(let [k,n] of Object.entries(c.inputs||{}))outbound[k]+=n
  }
+ if(w.ship){let r=manifest(w);inbound[r.take]+=r.receive;if(w.ship.left>42)outbound[r.give]+=r.units}
  return {inbound,outbound}
 }
 function space(){
@@ -190,7 +192,7 @@ function collectTimber(){
  w.salvage-=n;w.stock[0]+=n
 }
 function dismantle(h){
- if(!h||!w.houses.includes(h))return false
+ if(!h||!w.houses.includes(h)||w.ship?.port===h.i)return false
  if(!h.left&&h.k===4&&space().some(v=>v<150*h.level))return false
  for(let c of w.people)if(c.site===h.i&&!c.cargo){
   delete c.kit
@@ -374,7 +376,16 @@ function step(){
  if(!w.households){settleHomes();w.households=true}
  collectTimber()
  w.clock++
- dailyLife()
+ dailyLife();seaTick();recordSeason()
+ if(w.scenario==='Studio'&&w.clock%30===1){
+  let room=space()
+  for(let k of [0,1,5,10,11])add(k,Math.max(0,Math.min(room[k],100-w.stock[k])))
+ }
+ if(w.scenario==='Merchant'&&!w.challengeWon&&w.isle?.trips>=4){
+  w.challengeWon=w.clock
+  log('Merchant voyage complete · all four orders returned safely.')
+  w.milestones.push(w.log[0])
+ }
  if(rainNow())w.wetTick=w.clock
  if(w.clock%30==0&&w.people.length<Math.min(capacity(),beds(),w.censusLimit||100)&&w.stock[2]>=5&&village()){
   spend(2,4);let c=person(w.people.length);w.people.push(c);settleHomes();log(c.name+' settled in '+w.name)
@@ -455,7 +466,7 @@ function step(){
  if(w.clock%600==480&&village()){
   const event=['First fire','Lantern walk','Printer’s fair','Railway jubilee','Museum night','Festival of gardens'][era()]
   w.party=w.clock+22;log(event+' • neighbors gathered for supper')
-  w.people.filter(c=>c.at===60||c.trait=='Sociable').forEach(c=>{c.mood='♪';c.until=w.party;memory(c,'Joined the '+event.toLowerCase())})
+  w.people.filter(c=>c.at===60&&!c.route.length&&c.breakTime==='Supper').forEach(c=>{c.mood='♪';c.until=w.party;memory(c,'Joined the '+event.toLowerCase())})
  }
  if(w.clock%17===0)meet()
  if(w.clock%60===0){
@@ -478,7 +489,7 @@ function focusCheck(now){if(w.timer?.end&&now>=w.timer.end){if(!w.timer.rest){ad
 function valid(a){
  try{
  if(!a||![1,2].includes(a.v)||!Array.isArray(a.people)||!Array.isArray(a.stock)||!Array.isArray(a.houses)||!Array.isArray(a.log)||a.log.some(t=>typeof t!='string'))return false
- if(!validateExtras(a))return false
+ if(!tradeCheck(a)||!validateExtras(a))return false
  if(a.wards&&(!Array.isArray(a.wards)||a.wards.some(d=>d&&(!Number.isInteger(d.kind)||!specialties[d.kind]||typeof d.name!='string'))))return false
  if(a.v==2&&(!Array.isArray(a.milestones)||a.people.some(c=>!Array.isArray(c.memories))))return false
  if(new Set(a.houses.map(h=>h.i)).size!==a.houses.length||a.houses.some(h=>!Number.isFinite(h.left)))return false
@@ -515,7 +526,7 @@ function valid(a){
    }
    ids.add(o.id)
   }
-  if(a.stock.some((n,k)=>n+(k===0?a.salvage||0:0)+a.people.reduce((sum,c)=>sum+(c.inputs?.[k]||0)+(c.cargo?.[k]||0),0)!==l.start[k]+l.made[k]-l.used[k]))return false
+  if(a.stock.some((n,k)=>n+regionalUnits(a,k)+(k===0?a.salvage||0:0)+a.people.reduce((sum,c)=>sum+(c.inputs?.[k]||0)+(c.cargo?.[k]||0),0)!==l.start[k]+l.made[k]-l.used[k]))return false
  }else if(a.people.some(c=>c.order))return false
  if(a.timer&&![a.timer.left,a.timer.end].some(n=>Number.isFinite(n)&&n>0))return false
  if(a.people.some(c=>!['Resting','Outbound','Working','Visiting','Returning'].includes(c.task)||typeof c.friend!='object'||Object.keys(c.friend).some(i=>!a.people[i])))return false
@@ -644,9 +655,90 @@ function publicWorld(){
  return a
 }
 function validateExtras(a){
+ if(a.scenario!=null&&!['Classic','Studio','Merchant'].includes(a.scenario))return false
  if(a.projects&&(!Array.isArray(a.projects)||a.projects.some(p=>!Number.isInteger(p.id)||typeof p.name!=='string'||typeof p.goal!=='string'||!categories.includes(p.category)||!monuments[p.design]||!Number.isSafeInteger(p.contributions))))return false
  if(a.mix&&(!Array.isArray(a.mix)||a.mix.length!==7||a.mix.some(n=>!(n>=0&&n<=1))))return false
  if(a.traffic&&typeof a.traffic!=='object'||a.paving&&!Array.isArray(a.paving))return false
  if(a.letters&&!Array.isArray(a.letters)||a.encounters&&!Array.isArray(a.encounters)||a.animals&&!Array.isArray(a.animals))return false
+ return true
+}
+
+// Fern Key is a second stock owner. Both inventories and the boat are physical.
+const routesBySeason=[
+ {give:8,units:4,take:3,receive:14},
+ {give:5,units:3,take:1,receive:12},
+ {give:13,units:2,take:3,receive:20},
+ {give:11,units:4,take:0,receive:16}
+]
+function manifest(a){
+ return a.isle?routesBySeason[a.isle.trips%routesBySeason.length]:null
+}
+function portStatus(){
+ if(!w.houses.some(h=>h.k===34&&!h.left&&!h.paused)||!w.isle)return 'Finish or reopen the harbor.'
+ if(w.ship)return (w.ship.left>42?'Outbound':'Coming home')+' · '+w.ship.left+' seconds left at 1×'
+ if(!built(8)||!w.houses.some(h=>h.k===8&&h.served))return 'Complete a market sale first.'
+ let r=manifest(w)
+ if(w.stock[r.give]<r.units)return 'Need '+(r.units-w.stock[r.give])+' more '+goods[r.give]
+ if(space()[r.take]<r.receive)return 'Make room for '+r.receive+' '+goods[r.take]+'. Build or upgrade a storehouse.'
+ if(w.isle.stock[r.take]<r.receive)return 'Waiting on the island supply boat.'
+ return ''
+}
+function launchTrade(){
+ let port=w.houses.find(h=>h.k===34&&!h.left&&!h.paused)
+ if(portStatus())return false
+ let r=manifest(w)
+ w.stock[r.give]-=r.units
+ w.ship={port:port.i,left:84,id:++ledger().next}
+ return true
+}
+function seaTick(){
+ if(!w.isle&&built(34))w.isle={stock:emptyCounts(),trips:0}
+ if(!w.isle)return
+ let isle=w.isle
+ if(w.clock%60===0){
+  for(let [k,n] of [[0,8],[1,6],[3,10]]){
+   let units=Math.min(n,Math.max(0,80-isle.stock[k]))
+   ledger().made[k]+=units;isle.stock[k]+=units
+  }
+  for(let k of [5,8,11,13])if(isle.stock[k]){isle.stock[k]--;ledger().used[k]++}
+  if(isle.auto)launchTrade()
+ }
+ if(!w.ship)return
+ let ship=w.ship,r=manifest(w)
+ --ship.left
+ if(ship.left===42){
+  isle.stock[r.give]+=r.units
+  isle.stock[r.take]-=r.receive
+ }
+ if(ship.left===0){
+  w.stock[r.take]+=r.receive
+  isle.trips++;log('Fern Key received '+r.units+' '+goods[r.give]+'. The boat returned with '+r.receive+' '+goods[r.take]+'.')
+  delete w.ship
+ }
+}
+function regionalUnits(a,k){
+ if(!a.isle)return 0
+ let amount=a.isle.stock[k],r=manifest(a)
+ if(a.ship)amount+=a.ship.left>42?(k===r.give?r.units:0):(k===r.take?r.receive:0)
+ return amount
+}
+function recordSeason(){
+ let t=w.clock
+ if(t!==1&&t%600!==0)return
+ let archive=w.maps??=[]
+ archive.push({t,era:era(),people:w.people.length,sites:w.houses.filter(h=>!h.left).map(h=>[h.i,h.k]),loads:ledger().loads,trips:w.isle?.trips||0})
+ if(archive.length>49)archive.splice(1,1)
+ if(t%7200===0){
+  let prior=archive.find(m=>m.t===Math.max(1,t-7200))
+  let year={year:t/7200,population:w.people.length,buildings:archive.at(-1).sites.length,loads:ledger().loads-(prior?.loads||0),trips:(w.isle?.trips||0)-(prior?.trips||0)}
+  ;(w.years??=[]).unshift(year);w.years.length=Math.min(12,w.years.length)
+  log('Year '+year.year+' closed with '+year.population+' neighbors and '+year.loads+' deliveries.')
+ }
+}
+function tradeCheck(a){
+ if(a.isle&&(!a.ledger||!Array.isArray(a.isle.stock)||a.isle.stock.length!==goods.length||!a.isle.stock.every(n=>Number.isSafeInteger(n)&&n>=0)||!Number.isSafeInteger(a.isle.trips)||a.isle.trips<0))return false
+ if(a.ship&&(!a.isle||!a.houses.some(h=>h.i===a.ship.port&&h.k===34&&!h.left)||!Number.isInteger(a.ship.left)||a.ship.left<1||a.ship.left>84))return false
+ if(a.maps&&(!Array.isArray(a.maps)||a.maps.length>49||!a.maps.every(m=>m&&[m.t,m.era,m.people,m.loads,m.trips].every(Number.isSafeInteger)&&Array.isArray(m.sites)&&m.sites.length<=121&&m.sites.every(s=>Array.isArray(s)&&cells.includes(s[0])&&Number.isInteger(s[1])&&plans[s[1]]))))return false
+ if(a.years&&(!Array.isArray(a.years)||a.years.length>12||a.years.some(y=>!y||![y.year,y.population,y.loads,y.trips,y.buildings].every(Number.isSafeInteger))))return false
  return true
 }

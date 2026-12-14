@@ -121,3 +121,5 @@ aside progress{width:100%;accent-color:#447252}
 aside .card>img:not(.portrait){width:76px;height:78px;object-fit:contain;float:left}
 aside .card{display:flow-root}
 :focus-visible{outline:3px solid #fd9731;outline-offset:2px}
+
+.compact #stats.expanded{display:none}

@@ -196,11 +196,27 @@ function builtByGoal(k){return built(k)}
 function letters(){
  return (w.letters||[]).map(l=>card('<b>Day '+l.day+' · '+esc(w.people.find(c=>c.uid===l.uid)?.name)+'</b><p>'+esc(l.text)+'</p>')).join('')||'<p>Neighbors will write as they learn a trade.</p>'
 }
+let mapPage=-1,replaying=false
+function historyPage(){
+ let a=w.maps||[],j=mapPage<0?a.length-1:Math.min(mapPage,a.length-1),m=a[j]
+ if(!m)return 'Your first map appears after one second of village life.'
+ let diagram='<svg viewBox="0 0 244 140" width="100%"><path fill="#8ba16a" d="M6 75L122 17 238 75 122 133Z"/><path stroke="#92d7df" stroke-width="8" d="M202 64L102 114"/>'
+ for(let [i,k] of m.sites){
+  let a=122+10*(x(i)-y(i)),b=24+5*(x(i)+y(i))
+  diagram+='<path transform="translate('+a+' '+b+')" fill="'+(k>=35?'#ffcf52':plans[k][4]?'#ac5042':'#fff1c2')+'" stroke="#523c32" d="M-5 0V-6L0-11 5-6V0Z"/>'
+ }
+ return diagram+'</svg>'+card(eras[m.era]+' · Day '+(1+Math.floor(m.t/600))+'<br>'+m.people+' neighbors · '+m.sites.length+' buildings<br>'+m.loads+' loads · '+m.trips+' crossings')+btn('older','Earlier','',j===0)+btn('replayMaps',replaying?'Stop':'Replay')+btn('newer','Later','',j===a.length-1)+'<h3>Yearbook</h3>'+(w.years?.map(y=>card('Year '+y.year+' · '+y.population+' neighbors<br>'+y.buildings+' buildings · '+y.loads+' loads · '+y.trips+' crossings')).join('')||'The first year closes after 12 days.')
+}
+function harborPage(){
+ let r=manifest(w),msg=portStatus()
+ if(!r)return card('Fern Key · unlock Town charter, then build a harbor for 55 wood and 35 stone.')+btn('buy34','Place harbor','gold',!allowed(34))
+ return '<h3>Fern Key</h3>'+(w.scenario==='Merchant'?card(w.challengeWon?'Merchant voyage complete':w.isle.trips+' / 4 orders completed'):'')+card(w.isle.trips+' round trips<br>Send '+r.units+' '+goods[r.give]+' · have '+w.stock[r.give]+'<br>Receive '+r.receive+' '+goods[r.take]+' · room for '+space()[r.take]+'<p>'+msg+'</p>')+btn('sail','Send boat','gold',!!msg)+btn('autoShip',w.isle.auto?'Stop automatic trips':'Trade when ready')+'<p>Next orders</p>'+[1,2,3].map(n=>{let q=routesBySeason[(w.isle.trips+n)%4];return q.units+' '+goods[q.give]+' → '+q.receive+' '+goods[q.take]}).join('<br>')
+}
 function body(){
  switch(tab){
  case 'Ledger':return '<small>Stock on hand · per-good limit. Green shows production and rust shows consumption each minute at 1×. Totals start with this ledger.</small>'+pantry()+btn('Economy','Back')
  case 'Guide':return companion()+'<p>Ask Kile about your village.</p>'+input('search','','Search field notes')+'<div id="answers">'+lessonsFor('')+'</div>'+btn('guide','Replay tutorial')
- case 'Name':return input('name',w.name)+btn('named','Settle here','gold')
+ case 'Name':return input('name',w.name)+(!w.named?'<p>Region</p><select id="biome"><option>River valley</option><option>Pine ridge</option><option>Reed marsh</option><option>Orchard hills</option></select><p>Play style</p><select id="scenario"><option value="Classic">Classic</option><option value="Studio">Studio · replenishing materials</option><option value="Merchant">Merchant · fill four island orders</option></select>':'')+btn('named','Settle here','gold')
  case 'Build':return '<small>Choose a building, then a meadow plot. Construction uses shared supplies.</small>'+plans.slice(0,35).map((p,i)=>([0,15,18,21,24,27].includes(i)?'<h3>'+({0:'Village',15:'Renaissance',18:'Industrial',21:'Modern',24:'Garden age',27:'Crafts & industry'})[i]+'</h3>':'')+btn('buy'+i,thumb(i)+'<div>'+p[0]+'<br><small>'+p[1]+' wood · '+p[2]+' stone<br>'+p[3]+'</small>'+(p[7]!=null&&!w.tech.includes(p[7])?'<br><b>Needs '+studies[p[7]][0]+'</b>':'')+'</div>','item',!allowed(i))).join('')
  case 'People':return listPeople()
  case 'Resident':{
@@ -221,17 +237,20 @@ function body(){
  }
  case 'Study':return btn('lock',w.lockEra?'Unlock era changes':'Stay in this era')+'<p>Earn 2 lore each minute. Build a library for faster research.</p>'+studies.map(([n,c,d,r],i)=>card('<b>'+n+'</b><br>'+d+'<br>'+(w.tech.includes(i)?'Learned':blocked(i)?needs(i).join(' · '):r!=null&&!w.tech.includes(r)?'Requires '+studies[r][0]:btn('learn'+i,c+' lore','',w.stock[4]<c)))).join('')+'<p>The observatory is a Great Work. Builders finish it over time. Focus sparks can speed it up.</p>'
  case 'Letters':return letters()+btn('Journal','Back')
- case 'Journal':return (parked?'':btn('Projects','Project landmarks'))+btn('Letters','Letters · '+(w.letters?.length||0))+'<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
+ case 'History':return historyPage()
+ case 'Museum':return card(eras[era()]+' · '+w.people.length+' neighbors<br>'+w.sessions.length+' focus sessions · '+(w.projects||[]).filter(p=>p.finished).length+' landmarks')+'<h3>Discoveries</h3>'+w.tech.map(k=>card(studies[k][0]+'<br>'+studies[k][2])).join('')+'<h3>Town collection</h3>'+[...new Set(w.houses.filter(h=>!h.left).map(h=>h.k))].map(k=>thumb(k)+plans[k][0]+'<br>').join('')
+ case 'Journal':return btn('Museum','Collections')+btn('History','Historic maps')+(parked?'':btn('Projects','Project landmarks'))+btn('Letters','Letters · '+(w.letters?.length||0))+'<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
  case 'Projects':return workshop()
  case 'Production':return production()
  case 'Focus':return btn('Projects','Project landmarks','gold')+card(w.sessions.filter(t=>t>Date.now()-604800000).length+' sessions in the last seven days')+(w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+'<select aria-label="Task category" id="taskType">'+categories.map(t=>'<option>'+t+'</option>').join('')+'</select>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+esc(t.category||'')+' '+btn('del'+i,'×','close'))).join('')
  case 'Tours':return '<p>Explore a working town. Changes here disappear when you end the tour. Your own world stays in its slot.</p>'+btn('tour2','Willowbend · 10 · Living world','gold')+btn('tour0','Orchard Reach · 30')+btn('tour1','Highgarden · 100')
  case 'Mixer':return card(btn('sound',['Muted','Soft','Full'][w.volume])+btn('music',w.ambience?'Ambience on':'Ambience off'))+channels.map((name,i)=>card('<label>'+name+'<input type="range" min="0" max="100" data-bus="'+i+'" value="'+Math.round((w.mix?.[i]??.7)*100)+'"></label>')).join('')+btn('Options','Back')
  case 'Options':if(parked)return btn('returnTour','Return to my village')+btn('music',w.ambience?'Ambience on':'Ambience off')+btn('sound',['Off','Soft','Full'][w.volume])+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))
- return btn('title','Main menu')+btn('Mixer','Sound mixer')+btn('Guide','Kile’s guide','gold')+btn('large',w.large?'Regular text':'Larger text')+btn('brand',w.brand?'Postcard credit on':'Postcard credit off')+btn('restore','Restore before reset or import')+signature()+btn('rhythm',w.routines?'Daily routines on':'Daily routines off')+(window.tours?btn('Tours','Tour a sample village'):'')+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+btn('music',w.ambience?'Ambience on':'Ambience off')+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Private backup')+btn('share','Share copy')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
+ return btn('title','Main menu')+btn('Mixer','Sound mixer')+btn('Guide','Kile’s guide','gold')+btn('large',w.large?'Regular text':'Larger text')+btn('caption',w.caption?'Postcard caption on':'Postcard caption off')+btn('brand',w.brand?'Postcard credit on':'Postcard credit off')+btn('restore','Restore before reset or import')+signature()+btn('rhythm',w.routines?'Daily routines on':'Daily routines off')+(window.tours?btn('Tours','Tour a sample village'):'')+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+btn('music',w.ambience?'Ambience on':'Ambience off')+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Private backup')+btn('share','Share copy')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
  case 'Reset':return '<p>Start over in slot '+slot+'?</p>'+btn('resetNow','Start over')+btn('Options','Cancel')
- case 'Districts':return '<small>Specialties add one unit to each matching batch. Gardens grow food and grain. Commerce earns coins. Academies write lore.</small>'+wards.map((n,i)=>card('<b>'+n+'</b> · '+w.houses.filter(h=>district(h.i)==i).length+' buildings'+input('ward'+i,wardName(i))+'<select id="kind'+i+'">'+specialties.map((v,j)=>'<option value="'+j+'" '+(w.wards?.[i]?.kind===j?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn('wardSave'+i,'Apply'))).join('')+card(w.bank?'Riverbank open':btn('expand','Open 6 plots · 35 coins','gold',era()<2||w.stock[3]<35)+'<br>Requires Renaissance town')
- case 'Economy':return btn('Production','Production chains','gold')+(w.censusLimit?card('Arrival limit · '+w.censusLimit+' residents'+btn('population','Allow more arrivals')):'')+btn('Districts','Districts & expansion','gold')+btn('Ledger','Warehouse ledger')+card(goods.map((g,i)=>g+' '+w.stock[i]).join(' · '))+'<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to '+capacity()+' people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
+ case 'Districts':return btn('pennant','Town flag · '+(['Amber','Blue','Rose','Mint'][w.flag]||'Amber'))+'<small>Specialties add one unit to each matching batch. Gardens grow food and grain. Commerce earns coins. Academies write lore.</small>'+wards.map((n,i)=>card('<b>'+n+'</b> · '+w.houses.filter(h=>district(h.i)==i).length+' buildings'+input('ward'+i,wardName(i))+'<select id="kind'+i+'">'+specialties.map((v,j)=>'<option value="'+j+'" '+(w.wards?.[i]?.kind===j?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn('wardSave'+i,'Apply'))).join('')+card(w.bank?'Riverbank open':btn('expand','Open 6 plots · 35 coins','gold',era()<2||w.stock[3]<35)+'<br>Requires Renaissance town')
+ case 'Harbor':return harborPage()
+ case 'Economy':return btn('Harbor','Fern Key')+btn('Production','Production chains','gold')+(w.censusLimit?card('Arrival limit · '+w.censusLimit+' residents'+btn('population','Allow more arrivals')):'')+btn('Districts','Districts & expansion','gold')+btn('Ledger','Warehouse ledger')+card(goods.map((g,i)=>g+' '+w.stock[i]).join(' · '))+'<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to '+capacity()+' people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
  default:return ''
  }
 }
@@ -264,6 +283,12 @@ function refresh(){
  live()
 }
 function live(){
+ if(tab==='Projects')for(let p of w.projects||[]){
+  let label=$('#work'+p.id),h=projectSite(p)
+  if(label&&h)label.textContent=p.finished?'Completed on day '+(1+Math.floor(p.finished/600)):Math.round(100*(1-h.left/h.total))+'% · '+outputStatus(h)
+  let meter=$('#meter'+p.id)
+  if(meter&&h)meter.value=100*(1-h.left/h.total)
+ }
  if(tab==='Ledger'&&panel.matches(':hover')){let old=panel.scrollTop;panel.innerHTML=btn('close','×','close')+'<h2>Ledger</h2>'+body();panel.scrollTop=old}
  if(tab==='Resident'&&$('#bio')){
   let c=w.people[who],f=favoriteOf(c)
@@ -274,7 +299,7 @@ function live(){
  if($('#job')){let c=w.people[who];$('#job').textContent=c.job+' · '+(c.breakTime?(c.route.length?'Walking to ':'')+c.breakTime:c.task)+' · '+c.deliveries+' trips'+(c.inputs||c.cargo?' • Carrying '+Object.entries(c.inputs||c.cargo).map(([k,n])=>n+' '+goods[k]).join(', '):'')}
  if($('#progress'))$('#progress').textContent=house(lot)?outputStatus(house(lot)):''
 }
-function show(t=''){choice=-1;tab=t;panel.scrollTop=0;refresh()}
+function show(t=''){if(t!=='History'){mapPage=-1;replaying=false}choice=-1;tab=t;panel.scrollTop=0;refresh()}
 window.hostMode=(m,p)=>{if(titleOpen){if(m==='town')return;enter()}if(mode!==m){
   if(mode==='town')w.view={zoom,panX,panY}
   if(mode==='strip')w.street=stripPage
@@ -286,6 +311,11 @@ function postcard(){
  draw(canvas,w.clock+frac,frac,false)
  let out=surface(canvas.width,canvas.height),ctx=out.getContext('2d')
  ctx.drawImage(canvas,0,0)
+ if(w.caption&&ctx.fillText){
+  ctx.fillStyle='#271c24db';ctx.fillRect(out.width-680,out.height-130,680,130)
+  ctx.fillStyle='#ffedbe';ctx.font='bold 42px Georgia';ctx.fillText(w.name,out.width-649,out.height-74,615)
+  ctx.font='28px Georgia';ctx.fillText(eras[era()]+'   ·   Day '+(1+Math.floor(w.clock/600))+'   ·   '+w.people.length+' neighbors',out.width-649,out.height-30)
+ }
  if(w.brand){ctx.fillStyle='#0b0b0c';ctx.fillRect(0,out.height-152,320,152);ctx.drawImage($('#studio'),10,out.height-146,300,140)}
  return out.toDataURL()
 }
@@ -340,6 +370,13 @@ document.addEventListener('click',e=>{
  case 'height':send('height');break
  case 'quiet':quiet=true;document.body.classList?.add('quiet');break
  case 'wardCycle':w.streetDistrict=w.streetDistrict==null?0:w.streetDistrict===2?null:w.streetDistrict+1;stripPage=0;break
+ case 'caption':w.caption=!w.caption;break
+ case 'pennant':w.flag=((w.flag||0)+1)%4;break
+ case 'sail':launchTrade();break
+ case 'autoShip':w.isle.auto=!w.isle.auto;break
+ case 'older':replaying=false;mapPage=Math.max(0,(mapPage<0?w.maps.length-1:mapPage)-1);break
+ case 'newer':replaying=false;mapPage=Math.min(w.maps.length-1,mapPage+1);break
+ case 'replayMaps':replaying=!replaying;if(replaying)mapPage=0;break
  case 'street':stripPage=(stripPage+1)%Math.ceil(w.houses.length/11);break
  case 'title':if(save()||damaged){resetCamera();titleScene()}return
  case 'restore':{let old=read('hearth'+slot+'-restore');if(old&&checkpoint()){w=old;resetCamera();show()}else notice('No available restore point');break}
@@ -371,7 +408,7 @@ document.addEventListener('click',e=>{
  case 'pause':w.paused=!w.paused;break
  case 'speed':w.speed=w.speed==1?2:w.speed==2?5:1;break
  case 'timer':if(mode!='town'){native?send(4):hostMode('town',false)}else show('Focus');break
- case 'named':w.name=$('#name').value.trim()||w.name;w.named=true;w.routines??=true;show();break
+ case 'named':if(!w.named&&$('#biome')){w.biome=$('#biome').selectedIndex;w.scenario=$('#scenario').value||'Classic'}w.name=$('#name').value.trim()||w.name;w.named=true;w.routines??=true;show();break
  case 'rename':w.people[who].name=$('#person').value.trim()||w.people[who].name;break
  case 'assign':w.people[who].prefer=+$('#pref').value;notice('Preference saved for the next trip');break
  case 'retitle':h.name=$('#property').value.trim();break
@@ -391,7 +428,7 @@ document.addEventListener('click',e=>{
  case 'add':if($('#task').value.trim())w.tasks.push({name:$('#task').value.trim(),category:$('#taskType').value||'Personal',done:false});break
  case 'skip':w.tutorial=false;break
  case 'guide':w.tutorial=true;show();break
- case 'sound':w.volume=(w.volume+1)%3;tone(660);break
+ case 'sound':w.volume=(w.volume+1)%3;syncSound();tone(660);break
  case 'music':w.ambience=!w.ambience;if(w.ambience){w.volume=w.volume||1;tone(392);soundscape()}break
  case 'motion':w.reduced=!w.reduced;break
  case 'rain':w.weather=!w.weather;break
@@ -472,7 +509,7 @@ function menu(page='main'){
  $('#cover').hidden=false
  let content=''
  if(page==='main'){
-  content='<small>FOUNDATIONS　 /　 3.1</small><h2>Hearth</h2><p>Build a world while you build your life.</p>'+btn('enter',damaged?'Open recovery':w.clock?'Continue · '+esc(w.name):'Light the first fire','gold')+'<div>'+btn('gallery','Saved worlds')+btn('willow','Start Willowbend')+'</div><div>'+btn('about','About')+btn('credits','Credits')+'</div>'
+  content='<small>LIVING WORLD　 /　 PREVIEW</small><h2>Hearth</h2><p>Build a world while you build your life.</p>'+btn('enter',damaged?'Open recovery':w.clock?'Continue · '+esc(w.name):'Light the first fire','gold')+'<div>'+btn('gallery','Saved worlds')+btn('willow','Start Willowbend')+'</div><div>'+btn('about','About')+btn('credits','Credits')+'</div>'
  }else if(page==='gallery'){
   content='<h3>Saved worlds</h3>'
   for(let i=1;i<=3;i++){
@@ -482,7 +519,7 @@ function menu(page='main'){
  }else if(page==='willow'){
   content='<h3>Settle in Willowbend</h3><article>Begin with ten neighbors, a bakery and a working market. The town will live in the first empty slot. All occupied slots stay intact.</article>'+btn('settle','Find an empty slot','gold')
  }else{
-  content='<h3>'+(page==='credits'?'Credits':'About Hearth')+'</h3><article>Developed by <b>Unseen Interactive</b><br>Hearth 3.1.0 · Foundations · Build 31<br><br>'+(page==='credits'?'Studio identity and Kile artwork supplied by Unseen Interactive.<br>Hearth icon and world illustrations created with AI assistance.<br>Procedural scenery, motion and sound run locally.<br><br>© 2026 Unseen Interactive.':'Three settlers, a river and a fire. Help your neighbors grow a village while you work.<br><br>Use Options to export a copy of your world. Tasks and focus sessions stay on this device.')+'</article>'
+  content='<h3>'+(page==='credits'?'Credits':'About Hearth')+'</h3><article>Developed by <b>Unseen Interactive</b><br>Hearth 3.5.0 · Living World preview · Build 35<br><br>'+(page==='credits'?'Studio identity and Kile artwork supplied by Unseen Interactive.<br>Hearth icon and world illustrations created with AI assistance.<br>Procedural scenery, motion and sound run locally.<br><br>© 2026 Unseen Interactive.':'Three settlers, a river and a fire. Help your neighbors grow a village while you work.<br><br>Use Options to export a copy of your world. Tasks and focus sessions stay on this device.')+'</article>'
  }
  $('#menu').innerHTML=content+(page==='main'?'':btn('main','Back'))+signature()+'<span>An Unseen Interactive game</span>'
  $('#menu button')?.focus?.()
@@ -529,7 +566,10 @@ function boot(){
 }
 if(booting)afterPaint(()=>afterPaint(boot))
 else boot()
-setInterval(()=>{if(booting||titleOpen)return;tick();if(document.hidden)return;if(!document.hidden&&performance.now()-frame>500)draw(canvas,w.clock+frac,frac,choice>=0);topbar();live();if(['Build','Study','Journal','Economy','Ledger'].includes(tab)&&!panel.matches(':hover')&&!panel.matches(':focus-within'))refresh()},1000)
+setInterval(()=>{if(booting||titleOpen)return;tick();if(document.hidden)return;
+ if(tab==='History'&&replaying){if(++mapPage>=w.maps.length-1){mapPage=-1;replaying=false}refresh()}
+ if(tab==='Harbor'&&!panel.matches(':focus-within'))refresh()
+ if(!document.hidden&&performance.now()-frame>500)draw(canvas,w.clock+frac,frac,choice>=0);topbar();live();if(['Build','Study','Journal','Economy','Ledger'].includes(tab)&&!panel.matches(':hover')&&!panel.matches(':focus-within'))refresh()},1000)
 setInterval(save,10000);window.addEventListener('pagehide',save);requestAnimationFrame(render)
 if(window.hearth){
  document.body.style.setProperty('--drag','drag')
@@ -544,7 +584,7 @@ function workshop(){
  let items=(w.projects||[]).map((p,i)=>{
   let h=projectSite(p),progress=h?Math.round(100*(1-h.left/h.total)):0
   return card(thumb(35+p.design)+'<b>'+esc(p.name)+'</b><br>'+esc(p.category)+' · '+monuments[p.design]+'<p>'+esc(p.goal)+'</p>'+
-   (p.finished?'Completed on day '+(1+Math.floor(p.finished/600)):h?'<progress value="'+progress+'" max="100"></progress> '+progress+'%<br>'+outputStatus(h):'Site removed')+
+   (p.finished?'Completed on day '+(1+Math.floor(p.finished/600)):h?'<progress id="meter'+p.id+'" value="'+progress+'" max="100"></progress> <span id="work'+p.id+'"></span>':'Site removed')+
    '<br>'+p.contributions+' sparks used<br>'+(h?btn('prop'+h.i,'Visit'):'')+(h?.left?btn('assist'+i,p.assist?'Auto spark on':'Auto spark off'):'')+btn('forget'+i,'Erase note'))
  }).join('')
  return '<p>Private notes stay out of postcards and share copies. A builder completes every landmark without a timer.</p>'+items+

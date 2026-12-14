@@ -48,3 +48,15 @@ show('Projects');show('Mixer');show('Production')
 zoom=1.8;panX=53;hostMode('strip',true);hostMode('town',true)
 verifyUI(zoom===1.8&&panX===53,'camera')
 'PASS project privacy, ordinary construction, optional contribution and camera'
+w=fresh();show('Name')
+$('#name').value='Red Pines';$('#biome').selectedIndex=1;$('#scenario').value='Studio';press('named')
+advance(93);verifyUI(w.biome===1&&w.stock[1]>=100&&valid(w),'creative grants')
+show('Museum');show('History');press('replayMaps');press('Journal');show('Harbor')
+press('pennant');verifyUI(w.flag===1,'flag')
+let levels=[]
+ac={currentTime:0,createGain:()=>({gain:{setTargetAtTime:v=>levels.push(v)},connect(){}})}
+w.volume=1;w.ambience=true;w.paused=false;syncSound()
+verifyUI(levels.length===8&&levels[0]>0,'all buses')
+w.volume=0;syncSound();verifyUI(levels[8]===0,'master mute')
+w.volume=1;w.timer={left:7000};syncSound();verifyUI(levels.slice(17,22).every(v=>v===0),'quiet focus')
+'PASS projects, privacy, camera, Studio grants, Museum, History, town flag, mixer gain, mute, quiet focus'

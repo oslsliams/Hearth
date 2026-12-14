@@ -140,7 +140,7 @@ function terraces(season){
 function land(){
  let old=g;ground=surface(W*2,H*2);g=ground.getContext('2d');g.scale(2,2)
  let season=Math.floor(w.clock/1800)%4
- seed=w.seed;cliff()
+ seed=w.seed+(w.biome||0)*7817;cliff()
  let edge=outline()
  for(let z=10;z>0;z-=3)at(0,z,()=>poly(z>5?'#465630':'#758a32',...edge))
  g.save()
@@ -226,6 +226,7 @@ function building(h){
   g.save();g.beginPath();g.rect(-65,-s*(1-h.left/h.total),130,130);g.clip()
  }
  if(n===6&&h.i!=null)millTower()
+ else if(n===1&&[1,2,3].includes(w.biome))stamp('crafts',12+w.biome,0,7,s)
  else if(n>=27)stamp('crafts',n-27,0,6,s*.92)
  else if(n>=15)stamp('eras',n-15+Math.floor((n-15)/3),0,7,s)
  else {
@@ -360,10 +361,33 @@ function citizen(c,id,stripLeft){
  g.restore()
  if(c.mood&&c.until>w.clock){oval('#fff0ca',0,-36,9,7);g.fillStyle='#a8422c';g.font='10px Georgia';g.fillText(c.mood,-4,-33)}
 }
+function fernKey(){
+ at(834,118,()=>{
+  for(let z=-60;z<=60;z+=8){
+   let d=24+Math.floor(19*Math.cos(z*.022)+9*Math.sin(z*2))
+   box('#533449',z,36-Math.abs(z)/2,8,d*.67)
+   box('#965740',z,30-Math.abs(z)/2,6,d*.52)
+   if(z%3===0)line('#3c6340',z,34-Math.abs(z)/2,z-3,32-Math.abs(z)/2+d*.62,2)
+  }
+  for(let j=27;j>=0;j--)diamond(j>20?'#4b4652':j>12?'#81554a':j>4?'#b67a50':'#91b555',0,j,78-j*.95)
+  for(let j=0;j<11;j++){let z=-56+11*j;plant(8+j%3,z,39-Math.abs(z)/2,15+j%4*2)}
+  plant(1,-37,-6,49);plant(4,22,-9,62);stamp('crafts',14,0,8,67);plant(10,25,16,20)
+  for(let j=0;j<7;j++)box(j%2?'#8c5838':'#ca9756',-15,18+j*4,23,4)
+ })
+ if(!w.ship)return
+ let f=1-Math.abs(w.ship.left-42)/42
+ at(828+Math.sin(f*3.14)*28,258-84*f+Math.sin(T*3),()=>{
+  let d=w.ship.left>42?1:-1
+  for(let j=0;j<5;j++)line('#ffffffa0',-11-j,6+j*d*3,11+j,6+j*d*3,1)
+  poly('#5c3933',-20,-3,19,-3,12,7,-12,7);box('#dc9357',-15,-4,29,3)
+  line(ink,0,0,0,-33);poly(cream,d*2,-31,d*2,-7,d*16,-8)
+  box('#aa653c',-11,-11,8,8);box(wheat,-10,-10,6,2)
+ })
+}
 function draw(canvas,t,frac=0,placing=false){
  T=w.reduced?0:t;g=canvas.getContext('2d')
  if(typeof mode!=='undefined'&&mode==='tiny')return drawTiny(canvas)
- let k=[w.seed,!!w.bank,Math.floor(w.clock/1800),!!village()].join(':')
+ let k=[w.seed,w.biome,!!w.bank,Math.floor(w.clock/1800),!!village()].join(':')
  if(k!=key){land();key=k}
  let raining=rainNow(),d=w.clock%600
  dusk=w.sky=='Night'?.64:raining?.48:w.sky=='Sunset'?.22:w.sky=='Day'?0:Math.min(.66,Math.max(0,(d-415)/130),Math.max(0,(600-d)/50))
@@ -380,7 +404,7 @@ function draw(canvas,t,frac=0,placing=false){
  g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
  if(watch>=0&&w.people[watch]){let [a,b]=position(w.people[watch],watch,frac);panX=(492-a)*zoom;panY=(332-b)*zoom}
  g.translate(492+panX,332+panY);g.scale(zoom,zoom);g.translate(-492,-332)
- g.drawImage(ground,0,0,W,H);falls()
+ g.drawImage(ground,0,0,W,H);falls();if(w.isle)fernKey()
  let season=Math.floor(w.clock/1800)%4
  paths();waterside(season,raining)
  for(let j=0;j<68;j++){
@@ -411,13 +435,16 @@ function draw(canvas,t,frac=0,placing=false){
    }
    continue
   }
-  if(i==60){put(a,b,()=>{if(village()&&!w.routines){stamp('places',15,0,6,48);halo(0,-26,24,'#6ffffc91')}else{plant(13,0,5,47);smoke(0,-22);halo(0,-16,32,'#ffab2966')}});lights.push([a,b-17]);continue}
+  if(i==60){put(a,b,()=>{
+   line(ink,-24,2,-24,-39);poly(['#ffc352','#62aac9','#ec775e','#79d6a4'][w.flag]||wheat,-24,-39,-6,-36+Math.sin(T*3)*2,-24,-29)
+   if(village()&&!w.routines){stamp('places',15,0,6,48);halo(0,-26,24,'#6ffffc91')}else{plant(13,0,5,47);smoke(0,-22);halo(0,-16,32,'#ffab2966')}});lights.push([a,b-17]);continue}
   if(i==49||i==71){put(a,b,()=>plant(i==49?14:12,0,6,37));continue}
   if(placing&&plots().includes(i)){if(typeof hoverLot!='undefined'&&i===hoverLot&&choice>=0)put(a,b,()=>{g.globalAlpha=.72;building({k:choice,level:1});g.globalAlpha=1},3);diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
   if(w.bank&&x(i)==10&&y(i)>0&&y(i)<10)continue
   if(wild(i)&&i!==0&&(i*13+w.seed)%7===0){put(a,b,()=>plant(10,0,4,29));continue}
   if(wild(i)||plots().includes(i)&&R(5)==0){
-   let n=pick([[0,1,2,2,5,7,1],[4,1,0,5,1],[3,0,1,3],[6,1,6]][Math.floor(w.clock/1800)%4])
+   let n=pick([[0,1,2,2,5,7,1],[4,1,0,5,1],[3,0,1,3],[6,1,6]][season])
+   if(season!==3&&w.biome&&i%3!==0)n=pick([[],[1,1,6],[0,4,7],[2,2,5]][w.biome]||[0])
    let size=(x(i)+y(i)>12?45:76)+R(31)
    if(i==109||i==117||i==119||i==120)size=30
    if(!wild(i))size=48
