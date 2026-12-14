@@ -33,9 +33,10 @@ let start=w.clock;offline(w.stamp+1e9);check(w.clock==start+1800,'offline cap')
 w.timer={end:900};check(!focusCheck(899)&&focusCheck(900)&&!focusCheck(901)&&w.stock[9]==1,'focus')
 let before=Date.now()
 for(let i=0;i<360;i++){
- let trips=w.people.map(c=>c.deliveries)
+ let orders=w.people.map(c=>c.order?.id)
  advance(60)
- check(w.people.every((c,j)=>c.deliveries>trips[j]),'stuck')
+ check(w.people.every(c=>c.route.length<=24&&cells.includes(c.at)),'map bounds')
+ check(w.people.every((c,j)=>!orders[j]||c.order?.id!==orders[j]),'stale order')
  check(w.stock.every(n=>n>=0&&n<=limit()),'limits')
 }
 let elapsed=Date.now()-before

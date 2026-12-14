@@ -25,7 +25,7 @@ class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWindowDel
   view.setValue(false,forKey:"drawsBackground")
   win.contentView=view
   win.isOpaque=false
-  win.backgroundColor = .clear
+  win.backgroundColor = .black
   win.hasShadow=false
   win.level = .floating
   win.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
@@ -87,7 +87,7 @@ class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWindowDel
  }
  func userContentController(_ c:WKUserContentController,didReceive message:WKScriptMessage){
   guard let s=message.body as? String else{return}
-  if s=="ready"{sync()}
+  if s=="ready"{win.backgroundColor = .clear;sync()}
   else if s=="drag",let e=NSApp.currentEvent,e.type == .leftMouseDown || e.type == .leftMouseDragged {win.performDrag(with:e)}
   else if let i=Int(s){run(i)}
   else if s.hasPrefix("json"){

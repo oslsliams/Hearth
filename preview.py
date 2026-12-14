@@ -4,12 +4,23 @@ import subprocess as sp
 import shutil
 sp.run(['./build.command'],check=True)
 bundle=Path('HearthQA.app/Contents')
-shutil.copytree('Hearth3.app/Contents',bundle,dirs_exist_ok=True)
+shutil.copytree('Hearth31.app/Contents',bundle,dirs_exist_ok=True)
 plist=bundle/'Info.plist'
-plist.write_text(plist.read_text().replace('org.unseeninteractive.hearth3','org.unseeninteractive.hearthqa'))
+plist.write_text(plist.read_text().replace('org.unseeninteractive.hearth31','org.unseeninteractive.hearthqa'))
 src=Path('main.swift').read_text().replace('=="Preview.app"','=="HearthQA.app"')
 start=src.index('  if test {Dispatch')
 end=src.index(' func place(',start)
+# Record launch events in the isolated test bundle only.
+html=bundle/'Resources/index.html'
+html.write_text(html.read_text().replace("if(booting)afterPaint", "if(booting)send('qa-studio');if(booting)afterPaint").replace("afterPaint(()=>loadArt","send('qa-loading');afterPaint(()=>loadArt"))
+src=src.replace('  if s=="ready"',r'''  if s.hasPrefix("qa-"){
+   let url=Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("docs/brand/"+String(s.dropFirst(3))+".png")
+   view.takeSnapshot(with:nil){im,_ in
+    if let data=im?.tiffRepresentation {try? NSBitmapImageRep(data:data)?.representation(using:.png,properties:[:])?.write(to:url)}
+   }
+   return
+  }
+  if s=="ready"''')
 script=r"""
   if test {DispatchQueue.main.asyncAfter(deadline:.now()+3){ self.shoot(0) }}
  }
@@ -37,25 +48,38 @@ script=r"""
   frame(0)
  }
  func shoot(_ i:Int){
-  let folder=Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("comparison3")
+  let folder=Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("docs/brand")
   let scenes=[
-    ("camp","w.paused=true;refresh()"),
+    ("title","void 0"),
+    ("about","menu('about')"),
+    ("guide","enter();show('Guide')"),
+    ("options","show('Options')"),
+    ("more","titleScene()"),
+
+    ("credits","menu('credits')"),
+    ("gallery","enter();save();titleScene();menu('gallery')"),
+    ("camp","enter();w.paused=true;refresh()"),
     ("town","w=willowbend();advance(127);w.paused=true;show()"),
     ("rain","advance(228);show()"),
     ("sunset","advance(110);w.sky='Sunset';show()"),
     ("night","advance(66);w.sky='Night';show()"),
     ("person","advance(201);w.sky='Day';who=2;show('Resident')"),
     ("lane","w.sky='Sunset';zoom=1.65;observing=true;show()"),
+    ("ledger","resetCamera();observing=false;show('Ledger')"),
     ("strip","resetCamera();observing=false;show()")]
   if i==scenes.count {
-   self.run(4); self.run(2);let pass=self.win.ignoresMouseEvents;self.run(0)
+   self.run(4)
+   self.view.evaluateJavaScript("w.brand=true;postcard().split(',')[1]"){v,_ in
+    if let str=v as? String,let data=Data(base64Encoded:str){try? data.write(to:folder.appendingPathComponent("postcard.png"))}
+   }
+   self.run(2);let pass=self.win.ignoresMouseEvents;self.run(0)
    try? "pass-through flag \(pass), restored \(!self.win.ignoresMouseEvents)".write(to:folder.appendingPathComponent("window.txt"),atomically:true,encoding:.utf8)
    self.view.evaluateJavaScript("w=willowbend();advance(121);w.sky='Sunset';zoom=1.85;observing=true;show();void 0"){_,_ in
     DispatchQueue.main.asyncAfter(deadline:.now()+0.6){ self.movie(folder) }
    }
    return
   }
-  if i==7 {self.run(6)}
+  if i==scenes.count-1 {self.run(6)}
   self.view.evaluateJavaScript("document.querySelector('aside').style.animation='none';"+scenes[i].1+";void 0"){_,error in
    if let error=error{try? String(describing:error).write(to:folder.appendingPathComponent("error-".appending(scenes[i].0)),atomically:true,encoding:.utf8)}
    DispatchQueue.main.asyncAfter(deadline:.now()+1.35){

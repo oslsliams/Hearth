@@ -12,5 +12,31 @@ aside{right:12px;top:114px;bottom:85px;width:306px;overflow:auto;overflow-wrap:a
 .card{padding:12px 0;border-bottom:1px solid #62847966;line-height:1.55}.card button{margin:4px 2px 0 0}.close{float:right;padding:4px 9px}.item{width:100%;display:flex;text-align:left;align-items:center;padding:6px;margin:5px 0;line-height:1.4}.item img{width:57px;height:58px;object-fit:cover;object-position:50% 62%}p{line-height:1.5}#grip{-webkit-app-region:var(--drag,no-drag);cursor:move;font-size:20px;background:none}body.compact main{background:none;border:none}body.compact #scene{inset:0}body.compact canvas{width:min(100%,166.7vh)}body.compact :is(header,footer,#stats,#guide,aside){display:none}body.compact #tools{top:auto;right:4px;bottom:4px;gap:3px}body.compact button{font-size:12px;padding:5px 8px}body.strip main{background:linear-gradient(transparent,#1d383eab 88%)}body.strip #scene{right:35%}#ribbon{position:absolute;right:4%;top:18%;text-align:right}body.browser{background:#132932}body.browser.compact #scene{margin:auto;max-width:550px}body.browser.compact canvas{width:100%}
 @media(max-width:930px){button{padding:7px;font-size:12px}#stats span{font-size:11px;padding:4px}#stats{top:68px}#guide{font-size:12px;width:185px}h1{max-width:200px;font-size:20px}}
 </style><link rel="stylesheet" href="book.css">
-<body><div hidden><img id="places" src="places.png"><img id="grove" src="grove.png"><img id="eras" src="eras.png"><img id="folk" src="folk.png"></div><main><div id="lens"></div><header id="title"></header><div id="tools"></div><div id="stats"></div><div id="scene"><canvas id="map" width="1968" height="1328" aria-label="Settlement"></canvas></div><div id="ribbon"></div><div id="guide" hidden></div><aside hidden></aside><footer></footer><div id="notice" hidden></div></main>
-<script>window.onerror=(m,url,n,c,e)=>{let node=document.getElementById('notice');node.hidden=false;node.textContent=m+' '+url+' '+n+' '+e?.stack}</script><script src="world.js"></script><script src="art.js"></script><script src="ui.js"></script></body></html>
+<body><section id="launch" aria-live="polite">
+ <img id="studio" alt="Unseen Interactive" src="../assets/branding/unseen-interactive/logo-horizontal-white.png">
+ <div id="preparing" hidden><img id="crest" alt="" src="../assets/icon/Hearth.png"><h2>Hearth</h2>
+ <div id="stage">Opening your village…</div><p>Every delivery comes home to the fire.</p></div>
+ <button id="pass" onclick="reveal()">Skip intro</button>
+ <button id="retry" hidden onclick="location.reload()">Try again</button>
+</section>
+<script>
+function reveal(){
+ let l=document.getElementById('launch')
+ l.className='illustrated'
+ document.getElementById('pass').hidden=true
+ document.getElementById('preparing').hidden=false
+}
+function failed(message){
+ reveal()
+ document.getElementById('stage').textContent=message
+ document.getElementById('retry').hidden=false
+}
+window.onerror=()=>failed('Hearth could not start. Your save has not been replaced.')
+document.addEventListener('keydown',e=>{
+ if(!document.getElementById('launch').hidden){e.preventDefault();reveal()}
+})
+</script>
+<section id="cover" hidden><div id="menu"></div></section>
+<div hidden><img id="kile" src="../assets/icon/kile-guide.png"><img id="wave" src="../assets/icon/kile-wave.gif"></div>
+<div hidden><img id="places" src="places.png"><img id="grove" src="grove.png"><img id="eras" src="eras.png"><img id="folk" src="folk.png"></div><main><img hidden id="pauseMark" alt="Unseen Interactive" src="../assets/branding/unseen-interactive/logo-horizontal-white.png"><div id="lens"></div><header id="title"></header><div id="tools"></div><div id="stats"></div><div id="scene"><canvas id="map" width="1968" height="1328" aria-label="Settlement"></canvas></div><div id="ribbon"></div><div id="guide" hidden></div><aside hidden></aside><footer></footer><div id="notice" hidden></div></main>
+<script>window.onerror=(m,url,n,c,e)=>{if(!document.getElementById('launch').hidden){failed('Could not prepare the village. Your save is safe.');return}let node=document.getElementById('notice');node.hidden=false;node.textContent=m+' '+url+' '+n+' '+e?.stack}</script><script src="world.js"></script><script src="art.js"></script><script src="ui.js"></script></body></html>

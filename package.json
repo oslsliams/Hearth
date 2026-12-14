@@ -1,1 +1,25 @@
-{"name":"hearth-desktop","version":"2.0.0-alpha.1","main":"windows.cjs","private":true,"scripts":{"start":"electron .","dist":"electron-builder --win portable"},"build":{"appId":"org.unseeninteractive.hearth","productName":"Hearth","files":["Hearth.html","windows.cjs","preload.cjs"]}}
+{
+  "name": "hearth-desktop",
+  "version": "3.1.0-alpha.1",
+  "main": "windows.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "org.unseeninteractive.hearth",
+    "productName": "Hearth",
+    "files": [
+      "Hearth.html",
+      "windows.cjs",
+      "preload.cjs",
+      "assets/icon/Hearth.png"
+    ],
+    "win": {
+      "icon": "assets/icon/Hearth.png"
+    }
+  },
+  "author": "Unseen Interactive",
+  "description": "Hearth \u2022 Build a world while you build your life."
+}

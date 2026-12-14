@@ -1,0 +1,16 @@
+{
+  "source": "Unseen Interactive Brand Kit/Logos/logo-horizontal-white.png",
+  "variant": "horizontal white on ink",
+  "usage": [
+    "launch",
+    "menu",
+    "about",
+    "credits",
+    "postcard"
+  ],
+  "pixels": [
+    2400,
+    1120
+  ],
+  "sha256": "01df6f283c58b9f1dd1ca6309d7f295933553375ee43dd9be8c9ed332743258a"
+}

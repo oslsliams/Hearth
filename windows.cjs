@@ -15,9 +15,8 @@ app.whenReady().then(()=>{
  win=new BrowserWindow({frame:false,transparent:true,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',e=>e.preventDefault())
- const icon=Buffer.alloc(16*16*4)
- for(let j=0;j<256;j++){let x=j%16,y=j>>4;if(Math.abs(x-8)+Math.abs(y-8)<8)icon.writeUInt32LE(y<8?0xffffb357:0xff539862,j*4)}
- tray=new Tray(nativeImage.createFromBitmap(icon,{width:16,height:16}))
+ tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'assets/icon/Hearth.png')).resize({width:16,height:16}))
+
  tray.setToolTip('Hearth');tray.on('click',recover)
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Show & interact',click:recover},{label:'Hide',click:()=>win.hide()},...['Town','Island','Strip','Tiny'].map((label,i)=>({label,click:()=>layout(4+i)})),...screen.getAllDisplays().map((d,i)=>({label:'Display '+(i+1),click:()=>layout(mode,d)})),{label:'Quit',click:()=>app.quit()}]))
  ipcMain.on('control',async(e,s)=>{

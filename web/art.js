@@ -3,7 +3,7 @@ let g,seed=1,T=0,dusk=0,ground,key='',sprites=new Map()
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const R=(n)=>Math.floor(rand()*n), pick=a=>a[R(a.length)]
 // Keep plot IDs stable across generations. The high pastures share a raised shelf.
-const high=i=>x(i)<=4&&y(i)<=4
+let stripPage=0,visiblePeople=[]
 const xy=i=>[492+(x(i)-y(i))*42,94+(x(i)+y(i))*21-(high(i)?32:0)]
 const ink='#483e39',bark='#805035',wheat='#ffce68',cream='#ffe6b4'
 function box(c,a,b,d,e){g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),d,e)}
@@ -19,7 +19,8 @@ let zoom=1,panX=0,panY=0,watch=-1,lighting=0
 function surface(width,height){
  let c=document.createElement('canvas');c.width=width;c.height=height;return c
 }
-function loadArt(){
+function loadArt(done){
+ let loaded=0
  if(typeof Image=='undefined')return
  for(let name of ['places','grove','folk','eras']){
   let img=new Image()
@@ -35,8 +36,9 @@ function loadArt(){
     }
     if(d[j+3]<76)d[j+3]=0
    }
-   ctx.putImageData(im,0,0);sheets[name]=c;key='';thumbnails.length=0;refresh()
+   ctx.putImageData(im,0,0);sheets[name]=c;key='';thumbnails.length=0;done(++loaded,name)
   }
+  img.onerror=()=>failed('Could not load '+name+' artwork.')
   img.src=document.querySelector('#'+name).src
  }
 }
@@ -175,8 +177,8 @@ function land(){
   let u=R(410);if([42,210,378].some(n=>Math.abs(n-u)<32))continue
   plant(pick([9,11]),828-u,267+u/2+pick([-22,22]),12+R(16))
  }
- for(let dir of [-1,1])for(let j=0;j<14;j++){
-  let a=492+dir*(42+j*3),b=209+3.9*j
+ for(let [start,end] of stairs)for(let j=0;j<14;j++){
+  let [u,v]=xy(start),dir=end-start===1?1:-1,a=u+dir*j*3,b=v+53*j/14
   line('#644732',a-13,b+dir*6,a+13,b-dir*6,6)
   line('#e5c493',a-13,b+dir*6-2,a+13,b-dir*6-2,3)
  }
@@ -306,7 +308,7 @@ function position(c,id,f){
  let radius=c.breakTime=='Supper'&&!c.route.length?39+id%2*8:c.at==60||c.task=='Working'?12+id%5*5:7
  return [a+(u-a)*f+Math.cos(id*2.4)*radius,b+(v-b)*f+10+Math.sin(id*2.4)*radius*.5]
 }
-function citizen(c,id){
+function citizen(c,id,stripLeft){
  let walking=c.route.length,work=c.task=='Working',load=c.cargo||c.inputs
  let phase=T*8+id,swing=Math.sin(phase),social=!walking&&(c.breakTime=='Supper'||c.task=='Visiting')
  if(c.breakTime=='Sleeping'&&!walking){
@@ -314,7 +316,7 @@ function citizen(c,id){
   return
  }
  let bounce=walking?Math.abs(Math.sin(T*7+id))*3:0
- let turn=c.route.length&&xy(c.route[0])[0]<xy(c.at)[0]
+ let turn=stripLeft??(c.route.length&&xy(c.route[0])[0]<xy(c.at)[0])
  oval('#2b203a72',0,0,9,3)
  g.save();if(turn)g.scale(-1,1)
  for(let j of [-1,1]){
@@ -356,7 +358,7 @@ function draw(canvas,t,frac=0,placing=false){
  let k=[w.seed,!!w.bank,Math.floor(w.clock/1800),!!village()].join(':')
  if(k!=key){land();key=k}
  let raining=rainNow(),d=w.clock%600
- dusk=w.sky=='Night'?.64:raining?.48:w.sky=='Sunset'?.09:w.sky=='Day'?0:Math.min(.66,Math.max(0,(d-415)/130),Math.max(0,(600-d)/50))
+ dusk=w.sky=='Night'?.64:raining?.48:w.sky=='Sunset'?.22:w.sky=='Day'?0:Math.min(.66,Math.max(0,(d-415)/130),Math.max(0,(600-d)/50))
  let daylight=w.sky=='Day'||(!raining&&(!w.sky||w.sky=='Auto')&&d<382)
  if(document.body.style){
   document.body.style.setProperty('--weatherFilter',daylight?'grayscale(1) brightness(1.55)':raining?'grayscale(1)':'none')
@@ -434,14 +436,14 @@ function draw(canvas,t,frac=0,placing=false){
  for(let i of [27,57,62,93]){
   let [a,b]=xy(i);put(a-14,b+10,()=>plant(15,0,0,44));lights.push([a-20,b-25])
  }
- let near=new Set()
+ visiblePeople=[];let near=[]
  for(let n=0;n<w.people.length;n++){
   let id=n===0&&watch>=0?watch:n===watch?0:n,c=w.people[id]
   let [a,b]=position(c,id,frac)
-  let bucket=Math.round(a/13)+100*Math.round(b/13)
-  if(near.has(bucket)&&id!==watch)continue
-  near.add(bucket)
-  put(a,b,()=>citizen(c,id),id===watch?80:12)
+  if(near.some(([u,v])=>Math.abs(u-a)<16&&Math.abs(v-b)<19)&&id!==watch)continue
+  let asleep=c.breakTime==='Sleeping'&&!c.route.length
+  if(!asleep)near.push([a,b])
+  put(a,b,()=>{citizen(c,id);if(!asleep)visiblePeople.push({id,a,b})},id===watch?80:12)
  }
  for(let j=0;j<3;j++){
   let v=Math.sin(T*.34+j)*33,pet=w.pet
@@ -489,7 +491,8 @@ function drawStrip(canvas,f){
  let selected=w.houses
  if(w.houses.length>11)selected=w.houses.slice().sort((a,b)=>a.i-b.i)
 
- let street=new Map(selected.slice(0,11).map((h,i)=>[h.i,points[i]]))
+ stripPage=Math.min(stripPage,Math.max(0,Math.ceil(selected.length/11)-1))
+ let street=new Map(selected.slice(stripPage*11,stripPage*11+11).map((h,i)=>[h.i,points[i]]))
  seed=w.seed
  for(let i=0;i<860;i+=4){
   let v=96+6*Math.sin(i*.03)
@@ -507,12 +510,13 @@ function drawStrip(canvas,f){
  let seen=new Set()
  for(let [id,c] of w.people.entries()){
   let back=c.task=='Returning',dest=back?60:c.site??60
+  if(house(dest)&&!street.has(dest)||c.task==='Resting'&&house(c.at)&&!street.has(c.at))continue
   let to=anchor(dest),from=anchor(c.origin??(back?c.site:60))
   let n=c.route.length,u=n?1-(n-f)/Math.max(n,c.distance||0):1
   let a=(c.task=='Resting'&&!c.breakTime?anchor(c.at):from+(to-from)*u)+Math.cos(id*2.4)*19
   let cell=Math.round(a/15)
   if(seen.has(cell))continue
-  seen.add(cell);at(a,125+id%3*4,()=>citizen(c,id))
+  seen.add(cell);at(a,125+id%3*4,()=>citizen(c,id,to<from))
  }
  stamp('folk',12,440+Math.sin(T*.6)*42,134,22)
  if(dusk){

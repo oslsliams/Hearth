@@ -17,7 +17,7 @@ function measure(target){
  let snapshot=JSON.stringify(w);w.censusLimit=target;let past=w.people.map(c=>c.deliveries),start=Date.now()
  advance(1800)
  bench.push(target+' people / 1800 ticks in '+(Date.now()-start)+' ms')
- ensure(w.people.every((c,i)=>c.deliveries>past[i]),'all walkers active')
+ ensure(w.people.every((c,i)=>c.deliveries>past[i]||c.job==='At leisure'),'all walkers active')
  ensure(valid(JSON.parse(JSON.stringify(w))),'valid long-running save')
  w=JSON.parse(snapshot);ensure(w.stock.every(n=>n>=0&&n<=limit()),'bounded stock')
 }

@@ -70,3 +70,41 @@ main:after{background:linear-gradient(#091a36a6,transparent 31%,transparent 70%,
 #stats{max-height:calc(100vh - 190px)}
 @media(max-width:800px){.open #stats{display:none}.open #scene{left:0}}
 body.strip #ribbon{padding-right:125px;text-overflow:ellipsis}
+
+/* Studio ink and lantern light */
+#launch,#cover{position:fixed;inset:0;z-index:20;background:#0b0b0c;color:#ffe6b1;text-align:center}
+#launch:not([hidden]){display:grid;place-items:center}
+#studio{width:min(47vw,450px);animation:appear .65s ease-out}
+#retry{bottom:24%!important}#pass,#retry{position:absolute;bottom:8%;left:50%;transform:translateX(-50%)}
+#launch.illustrated{background:linear-gradient(#10203388,#12121cef),url(sky.png) center/cover}
+.illustrated #studio{position:absolute;bottom:3%;width:166px;background:#0b0b0c;border-radius:14px;animation:none}
+#crest{width:min(19vh,138px)}
+#preparing h2,#menu h2{font:bold clamp(48px,7vw,86px) Georgia;color:#ffe6ad;text-shadow:0 4px #8a442d;letter-spacing:-.045em}
+#cover{background:linear-gradient(90deg,#091720fa 1%,#0c1a26ee 30%,#14202d11 65%);animation:appear .38s ease-out;overflow:auto;text-align:left}
+#menu{padding:4vh 3vw 3vh 5vw;width:min(43vw,490px);min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#menu button{margin:4px 5px 4px 0;min-height:38px}
+#menu .gold{width:100%;min-height:47px}
+#menu small{color:#efc878;letter-spacing:.13em;font-weight:bold}
+#menu p{font:italic 17px/1.45 Georgia;color:#ffefca;margin:8px 0 24px}
+#menu article{line-height:1.65;margin:15px 0}
+#menu h3{font-size:32px}
+#menu .signature,.signature{display:block;width:155px;background:#0b0b0c;border-radius:12px;margin:18px 0 6px}
+body.title main :is(header,footer,#tools,#stats,#lens,#guide,aside,#notice){display:none}
+body.title main #scene{inset:0 -22% 0 18%;pointer-events:none}
+body.title canvas{width:min(100%,145vh)}
+#guide img,.companion{width:68px;float:left;margin:-5px 9px 2px -5px}
+body.large aside,body.large #guide,body.large footer button{font-size:17px}
+body.strip #ribbon{padding-right:230px}
+@keyframes appear{from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.still *{animation:none!important;transition:none!important}
+@media(max-width:720px){#menu{width:64vw}#cover{background:#0a1823b0}}
+
+#launch{z-index:21}
+#guide small{color:#50372a;display:block;margin-top:9px}
+#guide img,.companion{border-radius:10px;width:52px}
+#guide{width:244px}
+#guide p{clear:both;padding-top:6px}
+#guide button{margin-top:3px}
+
+#pauseMark{position:absolute;right:18px;top:75px;width:130px;background:#0b0b0c;border-radius:10px;z-index:1;pointer-events:none}
