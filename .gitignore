@@ -9,3 +9,5 @@ dist/
 *.log
 comparison/*.png
 comparison3/*.png
+
+docs/brand/*.png

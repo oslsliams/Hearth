@@ -1,3 +1,11 @@
+## 3.1 alpha · Build 31
+
+- The warehouse is still a central hub. Direct inter-shop deliveries, regional trade, late material and power chains, and richer consumption are outstanding. Full storage can delay new recipes. Work priorities need longer balance testing.
+- Residents have stable IDs and homes, reciprocal contacts, proficiency and visits. Families, ambitions, mentorship, social decay and full directional animation remain open. A dense crowd can hide people. Strip pages expose all buildings but do not represent every resident at once.
+- Navigation uses unit-cost grid edges. It lacks congestion-aware costs. Stair placement and scene occlusion still need visual work. The terrain remains one island.
+- Save layout thumbnails are schematic. Some hovered panels can lag. Reduced motion, text scaling, keyboard access and assistive technology need wider testing. Loading is staged but not every phase is shown on fast machines.
+- No Windows verification, Apple notarization, cold-start benchmark, external-monitor QA, battery study or human onboarding test. Later milestones, personalized monuments, yearly history and expanded audio are open. See docs/Backlog.csv.
+
 # Limits of the development build
 
 - Repeated portraits, fixed grid streets, flat ground elevation, some edge clipping and overlapping sprites remain. The renderer suppresses some crowded sprites. The simulation still tracks every resident. Transport is illustrative with timed trade bonuses. There is no per-commodity rail routing. Windmill blades are part of the static art.

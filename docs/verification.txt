@@ -1,0 +1,7 @@
+PASS 1173 assertions. 21,600 ticks at 30 residents in 1104 ms. Save 40686 chars.
+PASS two Willowbend days, households, social and animal encounters, reservations, delivery, deterministic reload
+PASS progression, district and 32-plot map • 10 people / 1800 ticks in 23 ms • 30 people / 1800 ticks in 89 ms • 50 people / 1800 ticks in 166 ms • 100 people / 1800 ticks in 451 ms
+PASS {"total":526,"empty":0,"partial":0,"units":1509,"crossings":1468,"illegal":0,"moves":15286,"favorites":["4","8","8","7","5","4","1","3","2","1"],"pairs":44,"ledger":[376,354,248,408,266,0,801,536,536,0],"consumed":[150,114,0,147,0,0,536,268,268,0]}
+PASS live tour entry and exit, resizing and stock drawer
+PASS quota, rollback, isolation, pause production, tutorial, damaged save, Strip pages, sleeping, postcard toggle
+[{"town":"Willowbend","people":10,"buildings":10,"samples":907,"errors":0,"clicks":180,"wrong":0},{"town":"Orchard Reach","people":30,"buildings":26,"samples":617,"errors":0,"clicks":180,"wrong":0},{"town":"Highgarden","people":100,"buildings":26,"samples":1784,"errors":0,"clicks":180,"wrong":0}]

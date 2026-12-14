@@ -1,0 +1,76 @@
+ID,Issue,Acceptance,Status,Evidence at c548ef6
+1,Separate reading a save from making a backup,Check — Inject a write failure and reopen the same named town in read-only mode.,verified,interface.test.js
+2,Keep a permanent recovery point,Check — Recover the original town after two autosaves and a restart.,verified,interface.test.js
+3,Label every tour entrance,Check — Show Temporary tour before entry and a persistent badge inside.,partial,Acceptance pending
+4,Protect real tasks and focus time,"Check — Carry the task and remaining time back once, with exactly one reward for completion.",verified,interface.test.js
+5,Decouple routines from naming,Check — Both new-game paths use the same schedule.,verified,interface.test.js
+6,Reserve room before dispatching workers,Check — Repeat the seed for ten days with under 5% empty-credit returns and account for overflow.,verified,foundations.test.js
+7,Award hauling credit on actual delivery,Check — A full warehouse cannot advance a courier badge.,verified,foundations.test.js
+8,Make stairs real routes,Check — Every height change traverses a visible stair or ramp and every full-map lot remains reachable.,verified,foundations.test.js
+9,Pick the frontmost visible resident,"Check — Select from the visible draw order, cycle overlaps and exclude sleepers.",verified,projection.test.js
+10,Face the right way in Strip,Check — Use horizontal displacement and preserve heading while stopped.,verified,projection.test.js
+11,Refresh open biographies,Check — Watch one shift with the sheet open and preserve an unfinished rename.,partial,Acceptance pending
+12,Show the work already in progress,Check — Display current batch and next-batch needs separately.,partial,Acceptance pending
+13,Require institutions to operate before advancing,Check — Each age needs a delivered service or an equivalent peaceful route. An idle building alone cannot unlock the next era.,verified,journey.js and foundations.test.js
+14,Offer a permanent Willowbend start,"Check — Copy the tour into an unused slot, remove its demo cap and reload it.",partial,Acceptance pending
+15,Explain the census limit,Check — Show the limiting factor beside the housing count.,partial,Acceptance pending
+16,Guide the first loaf,Check — Let a player follow grain to flour to bread to the first sale without a wiki.,partial,Acceptance pending
+17,Offer a meaningful first choice,Check — Offer a mill route or a workshop route with one visible payoff each.,partial,Acceptance pending
+18,Explain night construction,"Check — Display Crew asleep, a dawn estimate and the next assigned builder.",partial,Acceptance pending
+19,Preview the building on its lot,"Check — Hover a ghost building with cost, clearances and entrance before paying.",open,Acceptance pending
+20,Give the first delivery a moment,Check — Highlight the carrier and pulse only the matching resource on arrival.,partial,Acceptance pending
+21,Keep trade alive after day one,Check — Offer optional orders funded by actual stock and recurring purchases for shared improvements.,partial,Acceptance pending
+22,Give workers permission to finish early,"Check — Surplus workers garden, repair or socialize instead of repeating wasteful jobs.",partial,Acceptance pending
+23,Make housing worth keeping,Check — Give households shared meals and a small rest benefit while keeping homeless residents safe.,partial,Acceptance pending
+24,Explain temporary jobs,Check — Show why she switched and resume her specialty when demand returns.,partial,Acceptance pending
+25,Add a stock flow view,"Check — Select bread and see baked, eaten, sold, reserved and remaining for the day.",verified,docs/brand/ledger.jpg
+26,Route goods directly between neighbors,Check — Give a nearby bakery a direct flour delivery with identical accounting after reload.,open,Acceptance pending
+27,Give districts measurable tradeoffs,Check — Preview how each specialization would have changed yesterday’s results.,open,Acceptance pending
+28,Break Rowan’s monopoly on friendship,"Check — Weight meetings by proximity, shared interests and recent conversations. Repeat with reordered residents.",verified,foundations.test.js
+29,Deduplicate friendship celebrations,Check — Use one shared pair identifier and celebrate the first friendship once.,verified,foundations.test.js
+30,Give families stable addresses,Check — Removing one cabin only remaps displaced people.,partial,Acceptance pending
+31,Give the founders different ambitions,"Check — One founder hosts a supper, one restores the mill and one maps the brook.",open,Acceptance pending
+32,Make friends change their plans,Check — Two friends choose a seat together or take a shared walk after work.,open,Acceptance pending
+33,Let the pets live somewhere,"Check — Give Fig and Pip a home, preferred neighbor, shelter and a walkable route.",open,Acceptance pending
+34,Keep a meaningful first memory,Check — Pin a first sale or favorite encounter across seasons and reloads.,open,Acceptance pending
+35,Remove the jump at route ends,Check — Blend offsets across arrival and departure. Keep normal boundary jumps below two pixels.,open,Acceptance pending
+36,Leave the fire visible during supper,Check — Assign distinct seats and approach lanes with a clear view of the flame.,partial,Acceptance pending
+37,Animate jobs from their tools outward,"Check — Recognize kneading, sowing and carpentry with the labels hidden.",partial,Acceptance pending
+38,Let each load change posture,"Check — Use two hands for logs, shoulder sacks and upright baskets.",partial,Acceptance pending
+39,Let players choose the street,Check — Pin a neighborhood or cycle pages without moving buildings when a new lot opens.,verified,projection.test.js
+40,Keep a favorite visible,Check — Preserve a pinned resident during overlap and show a count for larger groups.,open,Acceptance pending
+41,Redraw Tiny for its real size,"Check — Use large silhouettes, a single active scene and a smaller render target.",open,Acceptance pending
+42,Keep compact controls close,Check — Expose them on hover or keyboard focus without covering workers.,partial,Acceptance pending
+43,Remember the camera,"Check — Return to the same resident, framing and zoom after a strip session.",open,Acceptance pending
+44,Make focus sessions visibly grow the town,Check — Let the player choose one project whose construction advances during completed sessions.,open,Acceptance pending
+45,Give a quiet welcome back,"Check — Show one personal change, one production change and an optional map jump.",partial,Acceptance pending
+46,Light the lanterns at sunset,Check — Light the street at golden hour before darkness reaches the houses.,verified,docs/brand/sunset.jpg
+47,Put warm light inside windows,Check — Align masks to each window and spill a smaller reflection onto the path.,partial,Acceptance pending
+48,Break the forest border,"Check — Create three uneven groves, a clearing and an exposed stone outcrop.",open,Acceptance pending
+49,Redesign the underside of the island,"Check — Draw overlapping strata, broken ledges, exposed roots and moss pockets.",open,Acceptance pending
+50,Finish the waterfall,Check — Fade into spray with fine droplets and leave a clean silhouette against the sky.,open,Acceptance pending
+51,Give rain an aftermath,"Check — Keep small puddles, roof drips and reflected lanterns briefly after rainfall.",open,Acceptance pending
+52,Make resource names useful,"Check — Click flour to locate the mill, its worker and its next input.",open,Acceptance pending
+53,Turn the journal into a readable daybook,"Check — Group by day and filter by resident, milestone or building.",partial,Acceptance pending
+54,Benchmark a real study session,"Check — Compare 30 minutes of Town, Strip, Tiny and hidden mode using CPU, memory, energy and dropped frames.",open,Acceptance pending
+55,Run a five-person blind test,"Check — Watch five people start unaided, make a sale, switch modes and later recall one resident.",open,Acceptance pending
+56,Say exactly what is missing,Check — Show Need 10 more wood and highlight the gatherer.,partial,Acceptance pending
+57,Catch a paused tutorial,Check — Offer Resume in the current instruction without losing the selected lot.,partial,Acceptance pending
+58,Make the first sale memorable,"Check — Record the actual wheat, mill, bread and market workers on one illustrated page.",partial,Acceptance pending
+59,Release follow mode for building,Check — Freeze or reframe during placement and offer to restore tracking afterward.,partial,Acceptance pending
+60,Reconcile the directory and biography,Check — Use a shared activity description in every view.,partial,Acceptance pending
+61,Move preferred work above the fold,"Check — Fit work, assignment and Follow in the first view at standard size.",open,Acceptance pending
+62,Use beds as the housing unit,Check — Show 3 of 4 beds occupied and give the separate building count on hover.,partial,Acceptance pending
+63,Show what each save slot contains,"Check — Preview the town name, day, population, thumbnail and last save.",verified,docs/brand/gallery.jpg
+64,Keep the focus timer readable,Check — A paused 25-minute timer remains marked paused across tour and mode changes.,open,Acceptance pending
+65,Show relevant stock automatically,Check — Inspecting the bakery temporarily reveals flour and bread without changing drawer preferences.,open,Acceptance pending
+66,Keep the island recognizable through winter,"Check — Keep familiar roofs while changing snow drifts, ice edges, paths and smoke.",open,Acceptance pending
+67,Grow houses with their owners,"Check — Choose shutters, signage and gardens from household history and retain them on upgrade.",open,Acceptance pending
+68,Create a mentor and apprentice pair,"Check — A trainee works alongside a mentor, learns a recipe and remembers the teacher.",open,Acceptance pending
+69,Make festivals depend on the town,Check — An orchard surplus triggers a harvest supper with named contributors and real supplies.,open,Acceptance pending
+70,Give residents small recurring rituals,"Check — A baker feeds birds at dawn and a scholar takes the bridge at dusk, adapting to rain.",open,Acceptance pending
+71,Make eras change the commute,Check — A station shortens a measurable delivery route while the original footpath remains.,open,Acceptance pending
+72,Preserve a founding landmark,Check — Offer restoration and a plaque recording its builder and founding day.,open,Acceptance pending
+73,Give sounds a location,"Check — Introduce quiet mill creaks, river wash and shop shutters with independent sound controls.",open,Acceptance pending
+74,Create a private project garden,"Check — Choose a tree per project, hide private task titles and never penalize a missed day.",open,Acceptance pending
+75,Make a yearbook postcard,Check — Export a seasonal scene with three chosen memories and private task names excluded.,open,Acceptance pending

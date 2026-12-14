@@ -1,3 +1,15 @@
+# Hearth 3.1 · Foundations
+**An Unseen Interactive game**
+Build a world while you build your life.
+
+![Hearth title](docs/brand/title.jpg)
+
+[Apple silicon preview](builds/Hearth-3.1-Mac.zip?raw=true) · [Offline HTML](Hearth.html?raw=true) · [Build and test report](HEARTH_FOUNDATIONS_AUDIT.md) · [Gameplay](docs/brand/walk.gif)
+
+Open Hearth31.app. Light the first fire starts First Light in a fresh slot. Choose Start Willowbend for a permanent ten-resident world, or Options → Tour for a temporary visit. Kile guides your first sale. Use Economy → Warehouse ledger to see what travels, arrives and gets used. The app is locally signed and unnotarized. Existing saves can be transferred with JSON export and import.
+
+## Previous release
+
 # Hearth 3.0 · Willowbend
 
 A little civilization that grows alongside you. Apple silicon development preview from Unseen Interactive.
