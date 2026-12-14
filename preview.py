@@ -58,7 +58,7 @@ script=r"""
 
     ("credits","menu('credits')"),
     ("gallery","enter();save();titleScene();menu('gallery')"),
-    ("camp","enter();w.paused=true;refresh()"),
+    ("camp","enter();w.paused=false;refresh()"),
     ("town","w=willowbend();advance(127);w.paused=true;show()"),
     ("rain","advance(228);show()"),
     ("sunset","advance(110);w.sky='Sunset';show()"),
@@ -66,6 +66,7 @@ script=r"""
     ("person","advance(201);w.sky='Day';who=2;show('Resident')"),
     ("lane","w.sky='Sunset';zoom=1.65;observing=true;show()"),
     ("ledger","resetCamera();observing=false;show('Ledger')"),
+    ("paused","show()"),
     ("strip","resetCamera();observing=false;show()")]
   if i==scenes.count {
    self.run(4)

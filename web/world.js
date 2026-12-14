@@ -29,7 +29,7 @@ function needs(i){
  let list=[]
  if(w.lockEra)list.push('Unlock era changes')
  if(!village()||beds()<w.people.length)list.push('House everyone in a village')
- for(let k of [5,8,...gates.slice(0,i-3)])if(!w.houses.some(h=>h.k===k&&!h.left&&h.served>0))list.push('Deliver from '+plans[k][0])
+ for(let k of [5,8,...gates.slice(0,i-3)])if(!w.houses.some(h=>h.k===k&&!h.left&&!h.paused&&h.served>0))list.push('Deliver from '+plans[k][0])
  return list
 }
 const blocked=i=>needs(i).length>0
@@ -82,7 +82,7 @@ const traits=['Curious','Sociable','Steady','Quiet','Inventive','Cheerful']
 function person(i){
  return {uid:i+1,memories:[i<3?'Founding settler':'Joined the settlement'],name:'Rowan Mira Finn Iris Luis Nell Maia Jasper Orla Remy Ash Kai Lily Tomas Ivy Pio Alma River Theo Rue Flora Ada Leo Olive Bay Jo Hazel Kit Faye Luca'.split(' ')[i]||['June','Nico','Luz','Vera','Noel','Kira','Milo'][i%7]+' '+['Pine','Bell','Frost','Ash','Fern','Oaks','Reed','Rye','Dawn','Lake'][Math.floor((i-30)/7)],trait:traits[i%6],at:60,route:[],work:0,job:'Settler',task:'Resting',deliveries:0,friend:{},prefer:-1}
 }
-function fresh(){return {v:2,routines:true,milestones:[],name:'Willowbend',seed:Math.floor(Math.random()*50000),clock:0,stock:[85,32,36,0,0,0,0,0,0,0],people:[0,1,2].map(person),houses:[48,70].map(i=>({i,k:14,left:0,level:1})),tech:[],log:['Day 1 · Three friends lit the first fire.'],tasks:[],sessions:[],tutorial:true,volume:0,fps:30,weather:true,stamp:Date.now(),speed:1}}
+function fresh(){return {v:2,routines:true,milestones:[],name:'First Light',seed:Math.floor(Math.random()*50000),clock:0,stock:[85,32,36,0,0,0,0,0,0,0],people:[0,1,2].map(person),houses:[48,70].map(i=>({i,k:14,left:0,level:1})),tech:[],log:['Day 1 · Three friends lit the first fire.'],tasks:[],sessions:[],tutorial:true,volume:0,fps:30,weather:true,stamp:Date.now(),speed:1}}
 let w=fresh()
 function log(s){w.log.unshift('Day '+(1+Math.floor(w.clock/600))+' · '+s);w.log.length=Math.min(180,w.log.length)}
 const house=i=>w.houses.find(h=>h.i==i),built=k=>w.houses.some(h=>!h.left&&h.k==k)
@@ -98,7 +98,7 @@ function allowed(k){let p=plans[k];return p&&(p[7]==null||w.tech.includes(p[7]))
 function build(i,k){
  if(!plots().includes(i)||house(i)||!allowed(k))return false
  spend(0,plans[k][1]);spend(1,plans[k][2]);if(k==10)spend(5,5)
- w.houses.push({k,i,left:great(k)?180:10,total:great(k)?180:10,level:1});return true
+ w.houses.push({k,i,left:great(k)?180:10,total:great(k)?180:10,level:1});repairRoutes();return true
 }
 // Routes are immutable in the cache. Each citizen consumes a private copy.
 let previousWorld=null,lastLayout='',routes=new Map()
@@ -217,7 +217,7 @@ function deliver(c){
 }
 function willowbend(){
  let a=fresh()
- Object.assign(a,{seed:1792,named:true,routines:true,tutorial:false,censusLimit:10,tech:[0,1,2],
+ Object.assign(a,{name:'Willowbend',seed:1792,named:true,routines:true,tutorial:false,censusLimit:10,tech:[0,1,2],
   stock:[36,22,20,0,4,5,4,0,0,0],log:['Day 1 · The mill opened its doors.'],
   houses:[[13,6],[35,2],[15,1],[48,7],[28,1],[94,8],[90,10],[68,13],[101,0],[39,4]].map(([i,k])=>({i,k,left:0,level:1,decor:[48,90,28].includes(i)?2:1})),
   people:Array.from({length:10},(_,i)=>Object.assign(person(i),{prefer:[2,6,7,8,13,0,2,7,6,8][i],at:i<3?15:i<6?28:90}))})
@@ -334,6 +334,16 @@ function meet(){
   while(pool.length>1)bond(pool.pop(),pool.pop())
  }
 }
+function repairRoutes(){
+ for(let c of w.people){
+  if(!c.route?.length)continue
+  let dest=c.task==='Returning'?60:c.site
+  if(c.route.at(-1)!==dest||c.route.some((j,i)=>!legalStep(i?c.route[i-1]:c.at,j)||house(j)&&j!==dest)){
+   ledger().reroutes++
+   travel(c,dest)
+  }
+ }
+}
 function step(){
  ledger()
  if(!w.households){settleHomes();w.households=true}
@@ -408,6 +418,12 @@ function step(){
   w.people.filter(c=>c.at===60||c.trait=='Sociable').forEach(c=>{c.mood='♪';c.until=w.party;memory(c,'Joined the '+event.toLowerCase())})
  }
  if(w.clock%17===0)meet()
+ if(w.clock%60===0){
+  let l=ledger()
+  l.series??=[]
+  l.series.push({t:w.clock,stock:w.stock.slice(),made:l.made.slice(),used:l.used.slice()})
+  if(l.series.length>30)l.series.shift()
+ }
  if(w.clock%600==0)log(['Apple blossoms opened by the brook.','Fireflies returned to the orchard.','The harvest dance brought everyone together.','Snow dusted the bridge.'][Math.floor(w.clock/1800)%4])
 }
 function advance(n){for(let i=0;i<n;i++)step()}
@@ -425,15 +441,34 @@ function valid(a){
  if(new Set(a.houses.map(h=>h.i)).size!==a.houses.length||a.houses.some(h=>!Number.isFinite(h.left)))return false
  if(a.people.some(c=>c.origin!=null&&(!cells.includes(c.origin)||!Number.isInteger(c.distance)||c.distance<0||c.distance>121)))return false
  if(a.people.some(c=>c.inputs&&(!['Working','Outbound'].includes(c.task)||JSON.stringify(c.inputs)!==JSON.stringify(plans[c.kind]?.[5])||!a.houses.some(h=>h.i===c.site&&h.k===c.kind&&!h.left))))return false
+ if(a.people.some(c=>c.uid!=null)&&a.people.some(c=>c.uid==null))return false
  if(a.people.some(c=>c.uid!=null)&&new Set(a.people.map(c=>c.uid)).size!==a.people.length)return false
  if(a.people.some(c=>c.uid!=null&&(!Number.isInteger(c.uid)||c.uid<1||c.uid>a.people.length)))return false
  if(a.salvage!=null&&(!Number.isSafeInteger(a.salvage)||a.salvage<0))return false
+ if(a.people.some(c=>c.cargo&&c.task!=='Returning'||typeof c.job!=='string'||c.home!=null&&c.home!==60&&!a.houses.some(h=>h.i===c.home&&bedsIn(h))))return false
+ if(a.houses.some(h=>h.served!=null&&(!a.ledger||!Number.isSafeInteger(h.served)||h.served<0||h.served>h.batches||!h.serial)))return false
  if(a.ledger){
   let l=a.ledger,ids=new Set()
+  if(l.series&&(!Array.isArray(l.series)||l.series.length>30||!l.series.every(row=>[row.stock,row.made,row.used].every(list=>Array.isArray(list)&&list.length===10&&list.every(v=>Number.isSafeInteger(v)&&v>=0)))))return false
   if(!Number.isSafeInteger(l.next)||!Array.isArray(l.history)||![l.start,l.made,l.used,l.short].every(t=>Array.isArray(t)&&t.length===10&&t.every(n=>Number.isSafeInteger(n)&&n>=0)))return false
   for(let c of a.people)if(c.order){
    let o=c.order
    if(ids.has(o.id)||!Number.isSafeInteger(o.id)||o.id>l.next||!o.output||!Object.keys(o.output).length||!Object.entries(o.output).every(([k,v])=>goods[k]&&Number.isSafeInteger(v)&&v>0&&v<=40))return false
+   if(c.cargo){
+    if(JSON.stringify(c.cargo)!==JSON.stringify(o.output))return false
+   }else{
+    if(!['Outbound','Working'].includes(c.task))return false
+    if(c.kind===-1){
+     if(JSON.stringify(o.output)!==JSON.stringify(gather[c.fallback]))return false
+    }else{
+     let h=a.houses.find(h=>h.i===c.site&&h.k===c.kind&&h.serial===o.serial&&!h.left)
+     if(!h||!plans[h.k][4]||JSON.stringify(c.inputs||{})!==JSON.stringify(plans[h.k][5]))return false
+     if(!Object.entries(o.output).every(([k,n])=>{
+      let amount=plans[h.k][6][k]
+      return amount&&[amount,amount+1,amount*2,amount*2+1].includes(n)
+     }))return false
+    }
+   }
    ids.add(o.id)
   }
   if(a.stock.some((n,k)=>n+(k===0?a.salvage||0:0)+a.people.reduce((sum,c)=>sum+(c.inputs?.[k]||0)+(c.cargo?.[k]||0),0)!==l.start[k]+l.made[k]-l.used[k]))return false
