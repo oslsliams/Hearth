@@ -34,3 +34,17 @@ verifyUI(visiblePeople.length===0,'sleepers absent from hit list')
 let before=JSON.stringify(w)
 press('brand');press('photo');verifyUI(w.brand,'postcard')
 'PASS quota, rollback, isolation, pause production, tutorial, damaged save, Strip pages, sleeping, postcard toggle'
+w=fresh()
+verifyUI(commission('Private project','Learning','Secret goal',1,true),'commission')
+w.tasks.push({name:'Private homework'})
+w.timer={end:200}
+verifyUI(focusCheck(201)&&!focusCheck(201)&&w.projects[0].contributions===1,'focus once')
+advance(400)
+verifyUI(w.projects[0].finished&&valid(w)&&valid(publicWorld()),'landmark finished')
+verifyUI(!/Private|Secret/.test(JSON.stringify(publicWorld())),'private data excluded')
+w=fresh();verifyUI(commission('No timer','Creative','',2),'no timer required')
+advance(400);verifyUI(w.projects[0].finished&&!w.sessions.length,'ordinary builders')
+show('Projects');show('Mixer');show('Production')
+zoom=1.8;panX=53;hostMode('strip',true);hostMode('town',true)
+verifyUI(zoom===1.8&&panX===53,'camera')
+'PASS project privacy, ordinary construction, optional contribution and camera'

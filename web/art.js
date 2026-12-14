@@ -362,6 +362,7 @@ function citizen(c,id,stripLeft){
 }
 function draw(canvas,t,frac=0,placing=false){
  T=w.reduced?0:t;g=canvas.getContext('2d')
+ if(typeof mode!=='undefined'&&mode==='tiny')return drawTiny(canvas)
  let k=[w.seed,!!w.bank,Math.floor(w.clock/1800),!!village()].join(':')
  if(k!=key){land();key=k}
  let raining=rainNow(),d=w.clock%600
@@ -412,7 +413,7 @@ function draw(canvas,t,frac=0,placing=false){
   }
   if(i==60){put(a,b,()=>{if(village()&&!w.routines){stamp('places',15,0,6,48);halo(0,-26,24,'#6ffffc91')}else{plant(13,0,5,47);smoke(0,-22);halo(0,-16,32,'#ffab2966')}});lights.push([a,b-17]);continue}
   if(i==49||i==71){put(a,b,()=>plant(i==49?14:12,0,6,37));continue}
-  if(placing&&plots().includes(i)){diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
+  if(placing&&plots().includes(i)){if(typeof hoverLot!='undefined'&&i===hoverLot&&choice>=0)put(a,b,()=>{g.globalAlpha=.72;building({k:choice,level:1});g.globalAlpha=1},3);diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
   if(w.bank&&x(i)==10&&y(i)>0&&y(i)<10)continue
   if(wild(i)&&i!==0&&(i*13+w.seed)%7===0){put(a,b,()=>plant(10,0,4,29));continue}
   if(wild(i)||plots().includes(i)&&R(5)==0){
@@ -511,8 +512,7 @@ function drawStrip(canvas,f){
  if(canvas.width!==1720){canvas.width=1720;canvas.height=348}
  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,860,174)
  let points=[41,111,181,251,321,467,537,607,677,747,817]
- let selected=w.houses
- if(w.houses.length>11)selected=w.houses.slice().sort((a,b)=>a.i-b.i)
+ let selected=streetList()
 
  stripPage=Math.min(stripPage,Math.max(0,Math.ceil(selected.length/11)-1))
  let street=new Map(selected.slice(stripPage*11,stripPage*11+11).map((h,i)=>[h.i,points[i]]))
@@ -538,8 +538,8 @@ function drawStrip(canvas,f){
   let n=c.route.length,u=n?1-(n-f)/Math.max(n,c.distance||0):1
   let a=(c.task=='Resting'&&!c.breakTime?anchor(c.at):from+(to-from)*u)+Math.cos(id*2.4)*19
   let cell=Math.round(a/15)
-  if(seen.has(cell))continue
-  seen.add(cell);at(a,125+id%3*4,()=>citizen(c,id,to<from))
+  if(seen.has(cell)&&!c.favorite)continue
+  seen.add(cell);at(a,125+id%3*4,()=>{citizen(c,id,to<from);if(c.favorite)diamond(wheat,0,-36,5)})
  }
  stamp('folk',12,440+Math.sin(T*.6)*42,134,22)
  if(dusk){
@@ -660,4 +660,25 @@ function weatherVeil(season){
   oval(['#ffccc3bb','','#f5a42dbb','#f3ffffcc'][season],a+Math.sin(T+j)*5,b,2,1.5)
  }
  g.restore()
+}
+
+// Render the hearth and a few landmarks at desktop-icon scale.
+function drawTiny(canvas){
+ if(canvas.width!==W*2){canvas.width=W*2;canvas.height=H*2}
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,W,H)
+ g.save();g.translate(492,351)
+ for(let j=0;j<9;j++)diamond(['#3b2636','#70413b','#b37144','#a7bd54'][Math.min(3,Math.floor(j/2))],0,125-j*16,230+j*22)
+ for(let i=-3;i<=3;i++)plant(1,i*96,Math.abs(i)*40-60,190)
+ let list=w.houses.slice().sort((a,b)=>Number(great(b.k))-Number(great(a.k))||Number(a.left>0)-Number(b.left>0)).slice(0,3)
+ list.forEach((h,i)=>at([0,-185,185][i],[-30,52,52][i],()=>{g.scale(2.5,2.5);building(h)}))
+ plant(13,0,110,132);halo(0,54,99,'#ffae4b99')
+ let friend=Math.max(0,w.people.findIndex(c=>c.favorite))
+ at(-95,121,()=>{g.scale(3,3);citizen(w.people[friend],friend,false)})
+ g.restore()
+}
+function streetList(){
+ let list=w.houses.slice()
+ if(w.streetDistrict!=null)list.sort((a,b)=>Number(district(b.i)===w.streetDistrict)-Number(district(a.i)===w.streetDistrict)||a.i-b.i)
+ else if(list.length>11)list.sort((a,b)=>a.i-b.i)
+ return list
 }

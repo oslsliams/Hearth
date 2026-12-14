@@ -108,3 +108,16 @@ body.still *{animation:none!important;transition:none!important}
 #guide button{margin-top:3px}
 
 #pauseMark{position:absolute;right:18px;top:75px;width:130px;background:#0b0b0c;border-radius:10px;z-index:1;pointer-events:none}
+#stats{max-height:calc(100vh - 210px);overflow-y:auto}
+#stats.expanded{width:218px;display:grid;grid-template-columns:1fr 1fr}
+#stats.expanded span{font-size:12px}
+body.strip #ribbon{padding-right:455px}
+body.strip #tools{max-width:66%;justify-content:flex-end}
+body.strip #tools button{font-size:11px;padding:4px 6px}
+body.tiny #tools{opacity:0}
+body.tiny:hover #tools,body.tiny #tools:focus-within{opacity:1}
+body.quiet #tools,body.quiet #ribbon{display:none}
+aside progress{width:100%;accent-color:#447252}
+aside .card>img:not(.portrait){width:76px;height:78px;object-fit:contain;float:left}
+aside .card{display:flow-root}
+:focus-visible{outline:3px solid #fd9731;outline-offset:2px}

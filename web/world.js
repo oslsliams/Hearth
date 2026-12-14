@@ -20,7 +20,7 @@ const plans=[
 ]
 const studies=[['Joinery',8,'Sawmill & library'],['Harvest',10,'Windmill, bakery & market'],['Town charter',24,'Cottages & guildhall',0],['Star charts',45,'Observatory',2]]
 const eras=['Founding camp','Medieval village','Renaissance town','Industrial city','Modern city','Garden age']
-const great=k=>[12,15,19,23,26].includes(k)
+const great=k=>k>=35&&k<=39||[12,15,19,23,26].includes(k)
 const era=()=>w.tech.includes(7)?5:w.tech.includes(6)?4:w.tech.includes(5)?3:w.tech.includes(4)?2:village()?1:0
 const capacity=()=>[30,30,40,55,75,100][era()]
 const gates=[9,15,19,23]
@@ -420,6 +420,7 @@ function step(){
    if(bedsIn(h))settleHomes()
    log((h.name||plans[h.k][0])+' completed by '+c.name)
    memory(c,'Completed '+(h.name||plans[h.k][0]))
+   let linked=w.projects?.find(p=>p.id===h.workId);if(linked)linked.finished=w.clock
    if(great(h.k)){w.milestones.push(w.log[0]);w.party=w.clock+18}
    if(village()&&!w.founded){w.founded=true;log('A medieval village at last!')}
   }else if(++c.work<(c.trait=='Curious'?3:4)-(c.skills?.[c.kind]>=12?1:0)-(c.order?.powered?1:0))continue
@@ -468,13 +469,16 @@ function step(){
 function advance(n){for(let i=0;i<n;i++)step()}
 function offline(now){
  let elapsed=Math.min(1800,Math.max(0,Math.floor((now-w.stamp)/4000)))
- if(elapsed>=6&&!w.paused){advance(elapsed);log('Welcome back • '+elapsed+' seconds of village activity.')}
+ if(elapsed>=6&&!w.paused){let loads=ledger().loads,count=w.people.length,sites=w.houses.filter(h=>h.left).length
+ advance(elapsed)
+ log('Welcome back • '+(ledger().loads-loads)+' deliveries, '+(w.people.length-count)+' arrivals and '+(sites-w.houses.filter(h=>h.left).length)+' finished buildings.')}
  w.stamp=now
 }
-function focusCheck(now){if(w.timer?.end&&now>=w.timer.end){if(!w.timer.rest){add(9,1);w.sessions.push(now);if(w.sessions.length===1){log('A lantern was raised for your first focus session.');w.milestones.push(w.log[0])}log('A moment of inspiration.')}w.timer=null;return true}}
+function focusCheck(now){if(w.timer?.end&&now>=w.timer.end){if(!w.timer.rest){add(9,1);inspire();w.sessions.push(now);if(w.sessions.length===1){log('A lantern was raised for your first focus session.');w.milestones.push(w.log[0])}log('A moment of inspiration.')}w.timer=null;return true}}
 function valid(a){
  try{
  if(!a||![1,2].includes(a.v)||!Array.isArray(a.people)||!Array.isArray(a.stock)||!Array.isArray(a.houses)||!Array.isArray(a.log)||a.log.some(t=>typeof t!='string'))return false
+ if(!validateExtras(a))return false
  if(a.wards&&(!Array.isArray(a.wards)||a.wards.some(d=>d&&(!Number.isInteger(d.kind)||!specialties[d.kind]||typeof d.name!='string'))))return false
  if(a.v==2&&(!Array.isArray(a.milestones)||a.people.some(c=>!Array.isArray(c.memories))))return false
  if(new Set(a.houses.map(h=>h.i)).size!==a.houses.length||a.houses.some(h=>!Number.isFinite(h.left)))return false
@@ -610,4 +614,39 @@ function dailyLife(){
    if(group.length>=2)bond(group[0],group[1])
   }
  }
+}
+
+// A private note is linked by a construction ID, never by a public building name.
+const categories=['Learning','Creative','Sport','Community','Personal']
+const monuments=['Academy','Stadium','Art workshop','Botanical garden','Heritage museum']
+plans.push(['Harbor',55,35,'Open a route to Fern Key',null,null,null,2])
+for(let name of monuments)plans.push([name,45,20,'Great Work · 180 work'])
+function commission(name,category,goal,design,assist=false){
+ let i=plots().find(i=>!house(i))
+ if(!name.trim()||!categories.includes(category)||!monuments[design]||i==null||!build(i,35+design))return false
+ let h=house(i)
+ h.workId=++ledger().next
+ ;(w.projects??=[]).push({id:h.workId,name:name.trim().slice(0,55),category,goal:goal.trim().slice(0,55),design,assist:!!assist,contributions:0,started:w.clock})
+ return true
+}
+function projectSite(p){return w.houses.find(h=>h.workId===p.id)}
+function inspire(){
+ for(let p of w.projects||[]){
+  let h=projectSite(p)
+  if(!p.assist||!h?.left||h.left<=1||!w.stock[9])continue
+  spend(9,1);h.left=Math.max(1,h.left-15);p.contributions++;break
+ }
+}
+function publicWorld(){
+ let a=JSON.parse(JSON.stringify(w))
+ delete a.projects;delete a.timer;delete a.calendar;delete a.weekly
+ a.tasks=[];a.sessions=[]
+ return a
+}
+function validateExtras(a){
+ if(a.projects&&(!Array.isArray(a.projects)||a.projects.some(p=>!Number.isInteger(p.id)||typeof p.name!=='string'||typeof p.goal!=='string'||!categories.includes(p.category)||!monuments[p.design]||!Number.isSafeInteger(p.contributions))))return false
+ if(a.mix&&(!Array.isArray(a.mix)||a.mix.length!==7||a.mix.some(n=>!(n>=0&&n<=1))))return false
+ if(a.traffic&&typeof a.traffic!=='object'||a.paving&&!Array.isArray(a.paving))return false
+ if(a.letters&&!Array.isArray(a.letters)||a.encounters&&!Array.isArray(a.encounters)||a.animals&&!Array.isArray(a.animals))return false
+ return true
 }

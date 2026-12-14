@@ -5,6 +5,7 @@ class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWindowDel
  let win = GameWindow(contentRect:NSMakeRect(0,0,1080,730),styleMask:[.borderless,.resizable],backing:.buffered,defer:false)
  let bar = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
  var view: WKWebView!
+ var stripHeight=174.0
  var mode="town", align=1, scale=1.0
  let prefs=UserDefaults.standard
  func applicationDidFinishLaunching(_ n: Notification) {
@@ -38,6 +39,7 @@ class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWindowDel
   }
   bar.menu=menu
   if !test {
+   stripHeight=max(174,min(260,prefs.double(forKey:"stripHeight")))
    mode=prefs.string(forKey:"mode") ?? mode
    scale=max(0.6,prefs.object(forKey:"scale") as? Double ?? 1)
    if prefs.bool(forKey:"normal"){win.level = .normal}
@@ -60,7 +62,7 @@ class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWindowDel
  }
  func place(_ screen:NSScreen){
   let r=screen.visibleFrame
-  let size=["town":(1120.0,760.0),"island":(450,280),"strip":(860,174),"tiny":(225,144)][mode]!
+  let size=["town":(1120.0,760.0),"island":(450,280),"strip":(860,stripHeight),"tiny":(225,144)][mode]!
   let w=min(r.width,size.0*scale),h=min(r.height,size.1*scale)
   win.setFrame(NSMakeRect(r.minX+(r.width-w)*Double(align)/2,mode=="town" ? r.midY-h/2 : r.minY,w,h),display:true)
   sync()
@@ -88,6 +90,11 @@ class Host: NSObject, NSApplicationDelegate, WKScriptMessageHandler, NSWindowDel
  func userContentController(_ c:WKUserContentController,didReceive message:WKScriptMessage){
   guard let s=message.body as? String else{return}
   if s=="ready"{win.backgroundColor = .clear;sync()}
+  else if s=="height" && mode=="strip"{
+   stripHeight = stripHeight == 174 ? 216 : stripHeight == 216 ? 260 : 174
+   if !test {prefs.set(stripHeight,forKey:"stripHeight")}
+   place(win.screen ?? NSScreen.main!)
+  }
   else if s=="drag",let e=NSApp.currentEvent,e.type == .leftMouseDown || e.type == .leftMouseDragged {win.performDrag(with:e)}
   else if let i=Int(s){run(i)}
   else if s.hasPrefix("json"){
