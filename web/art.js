@@ -306,17 +306,18 @@ function smoke(a,b){
 }
 function position(c,id,f){
  let [a,b]=xy(c.at),[u,v]=xy(c.route[0]??c.at)
- let radius=c.breakTime=='Supper'&&!c.route.length?39+id%2*8:c.at==60||c.task=='Working'?12+id%5*5:7
+ let spread=i=>i===60?18+id%5*6:house(i)?14+id%4*3:7
+ let radius=spread(c.at)+(spread(c.route[0]??c.at)-spread(c.at))*f
  return [a+(u-a)*f+Math.cos(id*2.4)*radius,b+(v-b)*f+10+Math.sin(id*2.4)*radius*.5]
 }
 function citizen(c,id,stripLeft){
  let walking=c.route.length,work=c.task=='Working',load=c.cargo||c.inputs
- let phase=T*8+id,swing=Math.sin(phase),social=!walking&&(c.breakTime=='Supper'||c.task=='Visiting')
+ let phase=T*8+id,swing=w.reduced?0:Math.sin(phase),social=!walking&&(c.breakTime=='Supper'||c.task=='Visiting')
  if(c.breakTime=='Sleeping'&&!walking){
   if(id%3==0){g.fillStyle=cream;g.font='bold 12px Georgia';g.fillText('z',0,-23+3*Math.sin(T))}
   return
  }
- let bounce=walking?Math.abs(Math.sin(T*7+id))*3:0
+ let bounce=walking&&!w.reduced?Math.abs(Math.sin(T*7+id))*3:0
  let turn=stripLeft??(c.route.length&&xy(c.route[0])[0]<xy(c.at)[0])
  oval('#2b203a72',0,0,9,3)
  g.save();if(turn)g.scale(-1,1)
@@ -333,6 +334,7 @@ function citizen(c,id,stripLeft){
  let handY=load?-10:work?-13+swing*6:social?-17+3*swing:-8
  let handX=walking&&!load?6-4*swing:9
  line('#59382c',4,-13-lift,handX,handY,3.8);oval('#ffca8d',handX,handY,1.9)
+ drawAction(c,handY,swing,lift)
  if(work&&['Builder','Farmer','Woodcutter','Forester','Mason'].includes(c.job)){
   line('#714129',7,handY+3,14,handY-6,2);line('#bcc7c2',11,handY-8,17,handY-4,3)
  }
@@ -342,7 +344,7 @@ function citizen(c,id,stripLeft){
   poly(col,-22,-29,-15,-35,-6,-38,4,-35,11,-29)
   poly('#ffe6b38c',-13,-29,-6,-38,1,-29)
  }
- if(load||c.job=='Builder'&&c.task=='Outbound'){
+ if(load||c.kit!=null&&c.task=='Outbound'){
   let k=Number(Object.keys(load||{0:1})[0])
   if(k==7){oval('#d0af70',11,-9,5,6);oval('#fff5cd',11,-14,4,2)}
   else if(k==8){oval('#9c4827',11,-10,8,5);oval('#ffbf54',11,-11,7,4);for(let j=0;j<3;j++)line(cream,8+j*3,-13,7+j*3,-11,1)}
@@ -441,7 +443,11 @@ function draw(canvas,t,frac=0,placing=false){
  for(let n=0;n<w.people.length;n++){
   let id=n===0&&watch>=0?watch:n===watch?0:n,c=w.people[id]
   let [a,b]=position(c,id,frac)
-  if(near.some(([u,v])=>Math.abs(u-a)<16&&Math.abs(v-b)<19)&&id!==watch)continue
+  if(id!==watch){
+   let [u,v]=[a,b],crowded=()=>near.some(([x,y])=>Math.abs(x-a)<16&&Math.abs(y-b)<19)
+   for(let m=1;m<=6&&crowded();m++){a=u+Math.cos(m*2.4+id)*m*4;b=v+Math.sin(m*2.4+id)*m*3}
+   if(crowded())continue
+  }
   let asleep=c.breakTime==='Sleeping'&&!c.route.length
   if(!asleep)near.push([a,b])
   put(a,b,()=>{citizen(c,id);if(!asleep)visiblePeople.push({id,a,b})},id===watch?80:12)
@@ -449,6 +455,12 @@ function draw(canvas,t,frac=0,placing=false){
  for(let j=0;j<3;j++){
   let v=Math.sin(T*.34+j)*33,pet=w.pet
   let [a,b]=[[361+v,347-v*.5],[489+v,311+v*.5],[620+v,327+v*.5]][j]
+  let owner=w.people.find(c=>c.uid===w.animals?.[j]?.owner)
+  if(owner?.breakTime==='Sleeping'){
+   ;[a,b]=xy(owner.home);a+=13;b+=9
+   put(a,b,()=>{oval('#43291b77',0,0,10,4);stamp('folk',12+j,0,2,18,12)})
+   continue
+  }
   if(pet?.kind==j&&pet.end>w.clock&&w.people[pet.id]?.at===60){
    ;[a,b]=position(w.people[pet.id],pet.id,frac);a-=14;b+=4
   }
@@ -525,4 +537,41 @@ function drawStrip(canvas,f){
   for(let a of [...street.values(),394])halo(a,92,25,'#ffb453c9')
   g.globalCompositeOperation='source-over'
  }
+}
+
+function drawAction(c,y,swing,lift){
+ // Garments, hands and task props share the same mirrored origin as the feet.
+ let winter=Math.floor(w.clock/1800)%4===3,coat=['#b94835','#467683','#68395a','#4a633c','#bd7a33','#865839'][Math.abs(c.look||c.uid)%6]
+ if(winter||c.favorite){
+  line(coat,-5,-13-lift,5,-13-lift,3)
+  line(coat,-3,-12-lift,-5,-6-lift,2)
+ }
+ if(c.route.length)return
+ let p=visits[c.life?.visit]?.prop
+ if(c.task==='Working'){
+  let t=c.work+T%1
+  if(c.kind===7){
+   box(bark,6,-5,16,4);oval('#f7d790',14,-7,6-swing,3+swing)
+   line('#915b39',8,-10+swing,19,-10+swing,3)
+   oval('#e7ad79',9,-11+swing,2);oval('#e7ad79',18,-11+swing,2)
+  }else if([5,31].includes(c.kind)){
+   box('#a46536',5,-6,16,5)
+   line('#c6ccc5',5+swing*4,-9,18+swing*4,-6,3)
+   box('#ffe8af',16,-3,2,2)
+  }else if([2,13,17,24].includes(c.kind)){
+   oval('#654430',15,0,8,3)
+   for(let i=0;i<3;i++)line(t<2?'#90bf44':'#ecbb52',11+i*4,0,12+i*4,-3-t*2,2)
+   if(t>1){box('#648c99',7,y,6,5);line('#acebff',13,y+2,17,-2,1.3)}
+  }else if([9,15,23,30].includes(c.kind))p='book'
+ }
+ if(c.handoff===w.clock){let t=T%1;box('#804326',7+8*t,-12+t*7,7,6);box(wheat,8+8*t,-11+t*7,5,2)}
+ if(c.breakTime==='Supper')p='loaf'
+ if(p==='book'||p==='paper'||p==='ink'){
+  box('#744321',4,-11,15,8);box('#ffe9b3',5,-12,6,7);box(cream,12,-12,6,7)
+  if(p==='ink')line('#322330',12,-10,16+swing*3,-17)
+ }else if(p==='light'||p==='star'){halo(10,y,14,'#ffd136ab');box(cream,9,y-4,4,6)}
+ else if(p==='loaf'||p==='apple'||p==='crumbs')oval(p==='apple'?'#d84f30':'#f6bc61',8,-11+swing*3,4,3)
+ else if(p==='brush'||p==='hammer'||p==='log')line(bark,6,-17+swing*4,15,-1,3)
+ else if(p==='leaf'||p==='water')plant(10,13,0,14)
+ else if(p){g.fillStyle=cream;g.font='bold 12px Georgia';g.fillText(p==='note'?'♪':p==='gift'?'♥':'✧',4,-29+swing)}
 }

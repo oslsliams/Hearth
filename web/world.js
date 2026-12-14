@@ -226,7 +226,7 @@ function deliver(c){
      memory(c,note);log(c.name+' '+note+'.');w.milestones.push(w.log[0])
     }
    }
-   c.skills??={};c.skills[c.kind]=(c.skills[c.kind]||0)+1
+   c.skills??={};c.skills[c.kind]=(c.skills[c.kind]||0)+1;apprenticeship(c,h)
   }
   l.history.unshift({id:c.order.id,t:w.clock,site:c.site,kind:c.kind,output:c.cargo})
   if(l.history.length>48)l.history.pop()
@@ -269,16 +269,16 @@ function travel(c,dest){
  c.origin=c.at;c.route=route(c.at,dest);c.distance=c.route.length
 }
 function routine(c,id){
- let d=w.clock%600
+ let d=w.clock%600,life=identity(c)
  if(c.breakTime){
-  if(c.breakTime=='Sleeping'&&w.routines&&d>=492)return true
-  if(c.breakTime=='Supper'&&w.routines&&d>=444&&d<492){
+  if(c.breakTime=='Sleeping'&&w.routines&&(d>=life.bed||d<life.wake))return true
+  if(c.breakTime=='Supper'&&w.routines&&d>=life.supper&&d<life.bed){
    return true
   }
   c.breakTime=null;c.work=0
  }
- if(!w.routines||d<444+id%13)return false
- let bed=d>=492+id%13, site=bed?homeOf(id):60
+ if(!w.routines||d<life.supper)return false
+ let bed=d>=life.bed, site=bed?homeOf(id):60
  c.breakTime=bed?'Sleeping':'Supper';c.site=site;travel(c,site)
  return true
 }
@@ -291,12 +291,14 @@ function assign(c,id){
   }
   c.job='Builder';c.site=h.i;c.kind=h.k;c.task='Outbound';c.work=0;travel(c,h.i);return
  }
+ if(w.routines&&c.deliveries>0&&w.clock%600>70&&(c.deliveries+c.uid)%(c.trait==='Sociable'?5:10)===0&&chooseVisit(c))return
  let best=-Infinity,output,dest,fallback,role
  h=null
  for(let t of w.houses){
   let q=batch(t,room)
   if(!q)continue
   let score=Math.max(...Object.keys(q).map(k=>room[k]/limit()))+(t.k===c.prefer?.65:0)+(!t.served?2:0)
+  if(t.k===identity(c).goal&&(c.skills?.[t.k]||0)<6)score+=.14
   if(score>best){h=t;output=q;best=score;dest=t.i;role=plans[t.k][4]}
  }
  for(let j=0;j<4;j++){
@@ -309,11 +311,7 @@ function assign(c,id){
   role=['Woodcutter','Stone picker','Forager','Explorer'][f]
  }
  if(!output||dest!==c.at&&!route(c.at,dest).length||!route(dest,60).length){
-  if(!rainNow()&&(w.clock+c.uid)%7===0){
-   let options=w.houses.filter(t=>!t.left&&[8,13,17,21,26].includes(t.k))
-   c.site=options[(c.uid+Math.floor(w.clock/600))%options.length]?.i??(id%2?27:93)
-   c.task='Visiting';c.job='Taking a walk';c.work=6;c.kind=-2;travel(c,c.site);return
-  }
+  if(chooseVisit(c))return
   c.job='At leisure';c.work=5+id%7;c.site=c.at;return
  }
  let l=ledger()
@@ -324,14 +322,17 @@ function assign(c,id){
   c.inputs={...plans[h.k][5]}
   for(let [k,n] of Object.entries(c.inputs))w.stock[k]-=n
  }
- c.job=role;c.site=dest;c.kind=h?h.k:-1;travel(c,dest);c.task='Outbound';c.work=0;c.fallback=fallback
+ c.job=role;c.site=dest;c.kind=h?h.k:-1;travel(c,dest);c.task='Outbound';c.work=0;c.fallback=fallback??null
 }
 // Each encounter matches two present neighbors once. Shuffle before pairing.
 function bond(a,b){
  let i=a.uid-1,j=b.uid-1
+ if(w.clock-(a.lastMet?.[j]??-999)<85)return
  let n=Math.min(99,Math.max(a.friend[j]||0,b.friend[i]||0)+1)
  a.friend[j]=b.friend[i]=n
- if(n===10){
+ ;(a.lastMet??={})[j]=w.clock;(b.lastMet??={})[i]=w.clock
+ if(n===10&&!a.known?.includes(j)&&!b.known?.includes(i)){
+  ;(a.known??=[]).push(j);(b.known??=[]).push(i)
   log(a.name+' and '+b.name+' became friends.')
   memory(a,'Befriended '+b.name);memory(b,'Befriended '+a.name)
  }
@@ -373,6 +374,7 @@ function step(){
  if(!w.households){settleHomes();w.households=true}
  collectTimber()
  w.clock++
+ dailyLife()
  if(w.clock%30==0&&w.people.length<Math.min(capacity(),beds(),w.censusLimit||100)&&w.stock[2]>=5&&village()){
   spend(2,4);let c=person(w.people.length);w.people.push(c);settleHomes();log(c.name+' settled in '+w.name)
  }
@@ -390,6 +392,7 @@ function step(){
   }
   if(c.task=='Returning'){
    if(deliver(c)){
+    c.handoff=w.clock
     c.hauls=(c.hauls||0)+1
     if(c.hauls==25){memory(c,'Earned a copper courier badge');log(c.name+' carried 25 loads for the village.')}
    }
@@ -403,10 +406,11 @@ function step(){
   if(c.task=='Visiting'){
    c.mood='♪';c.until=w.clock+2
    if(c.work-->0)continue
+   finishVisit(c)
    c.task='Returning';travel(c,60);continue
   }
   let h=house(c.site)
-  c.task='Working'
+  c.task='Working';tutor(c)
   if(h&&h.left){
    if(c.kit===h.i){h.supplied=true;delete c.kit}
    if(!h.supplied&&h.materials)continue
@@ -481,6 +485,7 @@ function valid(a){
  if(a.salvage!=null&&(!Number.isSafeInteger(a.salvage)||a.salvage<0))return false
  if(a.people.some(c=>c.cargo&&c.task!=='Returning'||typeof c.job!=='string'||c.home!=null&&c.home!==60&&!a.houses.some(h=>h.i===c.home&&bedsIn(h))))return false
  if(a.houses.some(h=>h.served!=null&&(!a.ledger||!Number.isSafeInteger(h.served)||h.served<0||h.served>h.batches||!h.serial)))return false
+ if(a.people.some(c=>c.life&&(!c.life.visits||!Number.isInteger(c.life.goal)||!plans[c.life.goal]||!Number.isFinite(c.life.count)||!Number.isFinite(c.life.bed)||!Number.isFinite(c.life.wake)||!Number.isFinite(c.life.supper))))return false
  if(a.ledger){
   let l=a.ledger,ids=new Set()
   if(l.series&&(!Array.isArray(l.series)||l.series.length>30||!l.series.every(row=>[row.stock,row.made,row.used].every(list=>Array.isArray(list)&&list.length===a.stock.length&&list.every(v=>Number.isSafeInteger(v)&&v>=0)))))return false
@@ -513,3 +518,95 @@ function valid(a){
  }catch{return false}
 }
 
+
+// Ambient visits use world coordinates. An interaction only counts after arrival.
+const visits=[
+ ['Read beneath the willow',27,'book',8],['Sketch the bridge',62,'ink',8],
+ ['Watch the river',93,'fish',6],['Feed the ducks',62,'crumbs',7],
+ ['Learn a song',60,'note',6],['Tend herbs',57,'leaf',8],
+ ['Share lunch',60,'loaf',8,'company'],['Tell a story',60,'book',7,'company'],
+ ['Set out lanterns',27,'light',6,'evening'],['Mend the fence',34,'hammer',7],
+ ['Polish the mill',-6,'brush',7],['Sweep the stall',-8,'brush',6],
+ ['Gather fallen fruit',-13,'apple',7],['Read the news',-9,'book',7],
+ ['Water seedlings',-2,'water',6],['Sample a loaf',-7,'loaf',6],
+ ['Sort timber',-5,'log',6],['Shelter by the fire',60,'light',6,'rain'],
+ ['Visit a friend',60,'gift',7,'friend'],['Fold a paper bird',60,'paper',6],
+ ['Press wildflowers',93,'leaf',7],['Practice lettering',57,'ink',7],
+ ['Greet a customer',-8,'coin',6,'company'],['Check the rain gauge',27,'water',6,'rain'],
+ ['Count the stars',93,'star',8,'evening'],['Play with Fig',60,'paw',6,'pet']
+].map(([action,place,prop,duration,when],id)=>({id,action,place,prop,duration,when,cooldown:90+id*3}))
+const interests=['Birdwatching','Stories','Woodcraft','Drawing','Gardening','Music']
+function identity(c){
+ if(c.life)return c.life
+ const r=Math.abs(c.look??(c.uid*7919^w.seed))
+ return c.life={interest:interests[r%6],keepsake:['pressed fern','red ribbon','brass bell','smooth pebble','carved bird','blue feather'][r%6],wake:r%21,supper:444+r%10,bed:492+r%12,visits:{},goal:[2,6,7,8,13,0][(c.uid-1)%6],count:0}
+}
+function chooseVisit(c){
+ let life=identity(c),d=w.clock%600
+ if(d>414||w.clock<(life.again||0))return false
+ let start=(c.uid*7+life.count*5+Math.floor(w.clock/41))%visits.length
+ for(let j=0;j<visits.length;j++){
+  let v=visits[(start+j)%visits.length]
+  if((life.visits[v.id]??-999)+v.cooldown>w.clock)continue
+  if(v.when==='evening'&&d<354||v.when==='rain'&&!rainNow()||rainNow()&&v.when!=='rain'&&v.place>=0)continue
+  let friend=v.when==='friend'?favoriteOf(c):null
+  if(v.when==='friend'&&!friend)continue
+  if(v.when==='pet'&&!w.animals?.some(p=>p.owner===c.uid))continue
+  let site=friend?.at??(v.place<0?w.houses.find(h=>h.k===-v.place&&!h.left)?.i:v.place)
+  if(site==null||site!==c.at&&!route(c.at,site).length)continue
+  c.site=site;c.task='Visiting';c.job=v.action;c.work=v.duration;c.kind=-2
+  life.visit=v.id;life.other=friend?.uid;life.again=w.clock+36
+  travel(c,site);return true
+ }
+ return false
+}
+function finishVisit(c){
+ let life=identity(c),v=visits[life.visit]
+ if(!v)return
+ delete life.visit
+ let present=w.people.filter(o=>o!==c&&o.at===c.at&&!o.route.length&&o.breakTime!=='Sleeping'&&(!life.other||o.uid===life.other)).sort((a,b)=>a.uid-b.uid)
+ let o=present[(Math.imul(w.clock+c.uid*197,2654435761)>>>0)%present.length]
+ delete life.other
+ if(!o&&['friend','company'].includes(v.when))return
+ if(o)bond(c,o)
+ if(v.when==='pet')w.pet={id:w.people.indexOf(c),kind:0,end:w.clock+5}
+ life.visits[v.id]=w.clock;life.count++;life.spot=c.at
+ let story=v.action+(o?' with '+o.name:'')
+ if(life.count===1||life.count%5===0)memory(c,story)
+ ;(w.encounters??=[]).unshift({at:c.at,people:o?[c.uid,o.uid]:[c.uid],event:v.id,tick:w.clock})
+ w.encounters.length=Math.min(36,w.encounters.length)
+}
+function apprenticeship(c,h){
+ let life=identity(c)
+ life.workplace=h.i
+ let n=c.skills[h.k]
+ if(n===1||n===12)memory(c,(n===1?'First day as ':'Qualified as ')+plans[h.k][4])
+ if(n===12||h.k===life.goal&&n===6){
+  let text=n===12?'I can work faster at the '+plans[h.k][0].toLowerCase()+' now.':'I finished six loads as a '+plans[h.k][4].toLowerCase()+'. I kept my '+life.keepsake+' with me the whole way.'
+  ;(w.letters??=[]).unshift({uid:c.uid,day:1+Math.floor(w.clock/600),text})
+  w.letters.length=Math.min(w.letters.length,40)
+ }
+}
+function tutor(c){
+ let life=identity(c)
+ if(!c.order||c.kind<0||(c.skills?.[c.kind]||0)>=12||life.lesson===c.order.id)return
+ let teacher=w.people.find(o=>o!==c&&o.at===c.at&&!o.route.length&&o.kind===c.kind&&o.task==='Working'&&o.skills?.[c.kind]>=12)
+ if(!teacher)return
+ life.lesson=c.order.id;c.work++
+ if(life.teacher!==teacher.uid){
+  life.teacher=teacher.uid;memory(c,'Learned from '+teacher.name);memory(teacher,'Taught '+c.name);bond(teacher,c)
+ }
+}
+function dailyLife(){
+ let d=w.clock%600
+ if(d===1||!w.animals)w.animals=['Fig','Pip','Dot'].map((name,i)=>({name,owner:w.people[i].uid}))
+ if(d===0)for(let c of w.people){
+  for(let k of Object.keys(c.friend))if((c.lastMet?.[k]??w.clock)<w.clock-1200&&c.friend[k]>1)c.friend[k]--
+ }
+ if(w.clock%41===0){
+  for(let h of w.houses.filter(bedsIn)){
+   let group=w.people.filter(c=>c.home===h.i&&c.at===h.i&&!c.route.length&&c.breakTime!=='Sleeping')
+   if(group.length>=2)bond(group[0],group[1])
+  }
+ }
+}

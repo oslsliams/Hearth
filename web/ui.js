@@ -140,6 +140,20 @@ function thumb(k){
  let prev=g;g=img.getContext('2d');at(50,95,()=>building({k,level:1}));g=prev;return thumbnails[k]='<img alt="" src="'+img.toDataURL()+'">'
 }
 function listPeople(){return w.people.map((c,i)=>({c,i})).sort((a,b)=>Number(!!b.c.favorite)-Number(!!a.c.favorite)).map(({c,i})=>card((c.favorite?'★ ':'')+portrait(i)+btn('see'+i,esc(c.name))+' '+esc(c.job)+'<br><small>'+esc(c.trait)+' · '+esc(c.task)+'</small>')).join('')}
+function biography(c){
+ let l=identity(c),roommates=w.people.filter(o=>o!==c&&o.home===c.home&&c.home!==60)
+ let mentor=w.people.find(o=>o.uid===l.teacher),worksite=house(l.workplace)
+ let pet=w.animals?.find(a=>a.owner===c.uid)
+ return card('<b>'+esc(l.interest)+'</b> · Keeps a '+esc(l.keepsake)+'<br>Dream · '+plans[l.goal][4]+' '+Math.min(6,c.skills?.[l.goal]||0)+' / 6 loads'+
+ '<br>Home · '+(c.home===60?'Campfire':roommates.map(o=>esc(o.name)).join(', ')||'Living alone')+(pet?' · '+esc(pet.name):'')+
+ (mentor?'<br>Teacher · '+esc(mentor.name):'')+'<br>'+(w.routines?'Wake '+l.wake+' · Supper '+l.supper+' · Bed '+l.bed+'<br><small>Village seconds after dawn</small>':'Daily routines paused')+
+ (worksite?'<br>'+btn('prop'+worksite.i,'Last workplace'):'')+
+ (!builtByGoal(l.goal)?'<p>“Could we build a '+plans[l.goal][0].toLowerCase()+'?”</p>':''))
+}
+function builtByGoal(k){return built(k)}
+function letters(){
+ return (w.letters||[]).map(l=>card('<b>Day '+l.day+' · '+esc(w.people.find(c=>c.uid===l.uid)?.name)+'</b><p>'+esc(l.text)+'</p>')).join('')||'<p>Neighbors will write as they learn a trade.</p>'
+}
 function body(){
  switch(tab){
  case 'Ledger':return '<small>Stock on hand · per-good limit. Green shows production and rust shows consumption each minute at 1×. Totals start with this ledger.</small>'+pantry()+btn('Economy','Back')
@@ -150,7 +164,7 @@ function body(){
  case 'Resident':{
   let c=w.people[who],f=favoriteOf(c)
   let home=house(homeOf(who))
-  return portrait(who)+'<h3>'+esc(c.name)+'</h3><p>'+esc(home?.name||plans[home?.k]?.[0]||'Campfire')+' · '+esc(wardName(district(homeOf(who))))+'</p>'+btn('follow','Follow','gold')+btn('favorite',c.favorite?'★ Pinned':'☆ Pin')+input('person',c.name)+btn('rename','Rename')+card(esc(c.trait)+'<p id="job"></p>'+'<span id="bio">'+(c.hauls>=25?'✦ Copper courier':'Courier goal · '+(c.hauls||0)+' / 25 loads')+'<br>Favorite company · '+(f?esc(f.name):'Meeting neighbors')+'</span>')+card('<div id="mem">'+c.memories.slice(-3).reverse().map(esc).join('<br>')+'</div>')+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
+  return portrait(who)+'<h3>'+esc(c.name)+'</h3><p>'+esc(home?.name||plans[home?.k]?.[0]||'Campfire')+' · '+esc(wardName(district(homeOf(who))))+'</p>'+btn('follow','Follow','gold')+btn('favorite',c.favorite?'★ Pinned':'☆ Pin')+btn('locate','Locate')+biography(c)+input('person',c.name)+btn('rename','Rename')+card(esc(c.trait)+'<p id="job"></p>'+'<span id="bio">'+(c.hauls>=25?'✦ Copper courier':'Courier goal · '+(c.hauls||0)+' / 25 loads')+'<br>Favorite company · '+(f?esc(f.name):'Meeting neighbors')+'</span>')+card('<div id="mem">'+c.memories.slice(-3).reverse().map(esc).join('<br>')+'</div>')+'<p>Preferred work</p><select id="pref"><option value="-1">Help anywhere</option>'+plans.map((p,i)=>p[4]&&built(i)?'<option value="'+i+'" '+(c.prefer==i?'selected':'')+'>'+p[4]+'</option>':'').join('')+'</select>'+btn('assign','Assign')+btn('People','Directory')
  }
  case 'Property':{
   let h=house(lot),p=plans[h.k]
@@ -164,7 +178,8 @@ function body(){
    btn('confirmRemove','Remove','gold',blocked)+btn('Property','Keep')
  }
  case 'Study':return btn('lock',w.lockEra?'Unlock era changes':'Stay in this era')+'<p>Earn 2 lore each minute. Build a library for faster research.</p>'+studies.map(([n,c,d,r],i)=>card('<b>'+n+'</b><br>'+d+'<br>'+(w.tech.includes(i)?'Learned':blocked(i)?needs(i).join(' · '):r!=null&&!w.tech.includes(r)?'Requires '+studies[r][0]:btn('learn'+i,c+' lore','',w.stock[4]<c)))).join('')+'<p>The observatory is a Great Work. Builders finish it over time. Focus sparks can speed it up.</p>'
- case 'Journal':return '<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
+ case 'Letters':return letters()+btn('Journal','Back')
+ case 'Journal':return btn('Letters','Letters · '+(w.letters?.length||0))+'<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
  case 'Focus':return (w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+btn('del'+i,'×','close'))).join('')
  case 'Tours':return '<p>Explore a working town. Changes here disappear when you end the tour. Your own world stays in its slot.</p>'+btn('tour2','Willowbend · 10 · Living world','gold')+btn('tour0','Orchard Reach · 30')+btn('tour1','Highgarden · 100')
  case 'Options':if(parked)return btn('returnTour','Return to my village')+btn('music',w.ambience?'Ambience on':'Ambience off')+btn('sound',['Off','Soft','Full'][w.volume])+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))
@@ -289,6 +304,7 @@ document.addEventListener('click',e=>{
  case 'out':zoom=Math.max(1,zoom-.4);if(zoom==1)resetCamera();break
  case 'observe':observing=!observing;show();break
  case 'favorite':w.people[who].favorite=!w.people[who].favorite;break
+ case 'locate':watch=who;zoom=1.8;observing=false;show();break
  case 'follow':watch=who;zoom=2.1;observing=true;show();break
  case 'home':resetCamera();break
  case 'expand':if(survey()){key='';notice('Six riverbank plots opened')}break
