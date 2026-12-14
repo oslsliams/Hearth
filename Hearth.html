@@ -527,6 +527,7 @@ function step(){
  collectTimber()
  w.clock++
  dailyLife()
+ if(rainNow())w.wetTick=w.clock
  if(w.clock%30==0&&w.people.length<Math.min(capacity(),beds(),w.censusLimit||100)&&w.stock[2]>=5&&village()){
   spend(2,4);let c=person(w.people.length);w.people.push(c);settleHomes();log(c.name+' settled in '+w.name)
  }
@@ -823,12 +824,12 @@ function halo(a,b,r,color){
 function rim(a){
  let u=a-492
  let cut=Math.max(0,1-Math.abs(a-408)/56)
- return 535-Math.abs(u)*.5+(1-cut)*(13*Math.sin(a*.043)+7*Math.sin(a*.093)+4*Math.cos(a*.17)+16*Math.sin(a*.021))
+ return 537-Math.abs(u)*.5+(1-cut)*(14*Math.sin(w.seed+a*.018)+9*Math.cos(a*.047+w.seed*.41))+(1-cut)*(13*Math.sin(a*.043)+7*Math.sin(a*.093)+4*Math.cos(a*.17)+16*Math.sin(a*.021))
 }
 function outline(){
  let pts=[]
  for(let a=41;a<=943;a+=4)pts.push(a,rim(a))
- for(let a=941;a>=41;a-=4)pts.push(a,69+Math.abs(a-492)*.5+Math.sin(a*.051)*9)
+ for(let a=941;a>=41;a-=4)pts.push(a,68+Math.abs(a-492)*.5+12*Math.sin(a*.029+w.seed)+Math.sin(a*.051)*9)
  return pts
 }
 function cliff(){
@@ -836,7 +837,7 @@ function cliff(){
  for(let side of [-1,1]){
   for(let j=0;j<38;j++){
    let u=side*(452-j*12),a=492+u,b=rim(a)-6
-   let depth=43+Math.sin(j*.43+side)*21+j*1.23+R(19)
+   let depth=40+8*Math.sin(w.seed+j)+Math.sin(j*.43+side)*21+j*1.23+R(19)
    let p=side<0?['#422f46','#694454','#a75b43','#d0824b','#edb769']:['#292840','#4e3c4f','#744048','#955738','#c78249']
    for(let k=0;k<6;k++){
     let t=[1,.84,.68,.58,.39,.21][k]*depth
@@ -848,6 +849,10 @@ function cliff(){
    for(let n=0;n<36;n++){
     let q=R(22)-11,z=R(Math.max(10,Math.floor(depth*.74)))
     diamond(pick(['#ffb66233','#370d2955','#26224466']),a+q,b+z,1+R(6))
+   }
+   if(j===17||j===27){
+    oval('#392539',a,b+28,13,18);oval('#201a2d',a,b+31,10,14)
+    for(let k=0;k<5;k++)oval('#846251',a-11+5*k,b+41,4,2)
    }
    if(j%2===0){
     plant(9,a,b+20+R(20),24+R(20))
@@ -999,7 +1004,7 @@ function building(h){
  if(h.decor==1)plant(10,-25,8,24)
  if(h.decor==2)plant(15,24,4,39)
  if(h.level>1||h.decor==3){line(ink,23,-43,23,-81);poly('#bf3f31',23,-81,39,-77,33,-71,23,-69)}
- if(!h.left&&h.i!=null)operation(h,s)
+ if(!h.left&&h.i!=null){operation(h,s);shelves(h)}
 }
 // Tapered stone mill with courses, timber gallery and a tiled cone.
 function millTower(){
@@ -1066,7 +1071,7 @@ function operation(h,s){
  }
 }
 function smoke(a,b){
- for(let n=0;n<6;n++){let d=(T*10+n*6)%36;oval('#ffe9cd4f',a+d*.43+Math.sin(d/4)*2,b-d,1+d*.19)}
+ for(let n=0;n<6;n++){let d=(T*10+n*6)%36;oval('#ffe9cd4f',a+d*(.22+Math.sin(T*.2)*.3)+Math.sin(d/4)*2,b-d,1+d*.19)}
 }
 function position(c,id,f){
  let [a,b]=xy(c.at),[u,v]=xy(c.route[0]??c.at)
@@ -1140,6 +1145,8 @@ function draw(canvas,t,frac=0,placing=false){
  if(watch>=0&&w.people[watch]){let [a,b]=position(w.people[watch],watch,frac);panX=(492-a)*zoom;panY=(332-b)*zoom}
  g.translate(492+panX,332+panY);g.scale(zoom,zoom);g.translate(-492,-332)
  g.drawImage(ground,0,0,W,H);falls()
+ let season=Math.floor(w.clock/1800)%4
+ paths();waterside(season,raining)
  for(let j=0;j<68;j++){
   let u=(j*67+T*16)%422,a=828-u,b=262+u*.5+Math.sin(u*.04)*4+(j*7%24)-12
   if([42,210,378].some(m=>Math.abs(m-u)<23))continue
@@ -1158,9 +1165,11 @@ function draw(canvas,t,frac=0,placing=false){
    continue
   }
   if(h){
+   let shift=Math.sin((d-250)*.007)
+   oval('#382e412f',a+shift*18,b+1,29,9)
    put(a,b,()=>building(h))
    if(h.decor==2)lights.push([a+18,b-27])
-   if(![2,3,13].includes(h.k)&&!h.left&&(!plans[h.k][4]||active(h))){
+   if(![2,3,13].includes(h.k)&&!h.left&&(bedsIn(h)?w.people.some(c=>c.at===h.i&&c.home===h.i):active(h))){
     let windows=({1:[[-18,-19],[9,-35]],10:[[-15,-34],[10,-15],[4,-49]],14:[[-8,-13]],9:[[-12,-25],[13,-26]],7:[[-19,-15],[18,-11]],6:[[-3,-31]],8:[[-22,-23],[20,-20]]})[h.k]||[[-11,-20],[12,-21]]
     windows.forEach(([u,v])=>lights.push([a+u,b+v]))
    }
@@ -1170,6 +1179,7 @@ function draw(canvas,t,frac=0,placing=false){
   if(i==49||i==71){put(a,b,()=>plant(i==49?14:12,0,6,37));continue}
   if(placing&&plots().includes(i)){diamond('#fff2b6',a,b,34);diamond('#477465',a,b,30);box(cream,a-6,b-1,12,2);box(cream,a-1,b-6,2,12);continue}
   if(w.bank&&x(i)==10&&y(i)>0&&y(i)<10)continue
+  if(wild(i)&&i!==0&&(i*13+w.seed)%7===0){put(a,b,()=>plant(10,0,4,29));continue}
   if(wild(i)||plots().includes(i)&&R(5)==0){
    let n=pick([[0,1,2,2,5,7,1],[4,1,0,5,1],[3,0,1,3],[6,1,6]][Math.floor(w.clock/1800)%4])
    let size=(x(i)+y(i)>12?45:76)+R(31)
@@ -1247,6 +1257,7 @@ function draw(canvas,t,frac=0,placing=false){
   }
  }
  queue.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())
+ weatherVeil(season)
  if(dusk>.13){
   g.globalCompositeOperation='source-atop';g.globalAlpha=dusk;box('#0a1e47',0,0,W,H);g.globalAlpha=1
   for(let [a,b] of lights){halo(a,b,31,'#ff722764');halo(a,b,7,'#ffb540bd');box('#ffe5a2',a-1,b-2,2,4);halo(a+2,b+22,29,'#ffc75d50')}
@@ -1339,6 +1350,82 @@ function drawAction(c,y,swing,lift){
  else if(p==='leaf'||p==='water')plant(10,13,0,14)
  else if(p){g.fillStyle=cream;g.font='bold 12px Georgia';g.fillText(p==='note'?'♪':p==='gift'?'♥':'✧',4,-29+swing)}
 }
+
+// Water details stay between the three fixed crossing decks.
+function waterside(season,rain){
+ let winter=season===3
+ for(let j=0;j<7;j++){
+  let a=506+j*6,b=436+Math.sin(j*7)*6
+  oval('#174c50',a,b+1,5,2.5);oval(winter?'#c8ebeb':'#88bd55',a,b,5,2)
+  if(j%3===1)oval('#ffe1cf',a,b-2,2,2)
+ }
+ for(let j=0;j<22;j++){
+  let a=481+j*2,b=448+Math.sin(j*4)*3-j
+  line('#516832',a,b,a+Math.cos(T+j)*2,b-5-j%6,1.4)
+  if(j%4===0)oval('#995731',a,b-10,1,3)
+ }
+ for(let j=0;j<5;j++){
+  let u=130+Math.sin(T*.53+j)*38,a=828-u,b=262+u*.5+Math.cos(T+j)*8
+  oval(winter?'#caeff0aa':'#15475c99',a,b,5,1.7)
+  line('#f6ffda88',a-4,b-3,a+2,b-3,1)
+ }
+ for(let j=0;j<3;j++){
+  let u=288+Math.sin(T*.2)*24+j*12,a=828-u,b=260+u*.5+j%2*3
+  oval('#bae7d7bb',a,b+2,8,2);oval(j?'#e7b35d':'#fff7cf',a,b,5,3)
+  oval(j?'#cd9036':'#204445',a-4,b-4,2.8);box('#f89842',a-9,b-4,4,2)
+ }
+ for(let j=0;j<24;j++){
+  let t=(T*.65+j*.61)%1
+  oval('#d8ffff22',405+Math.sin(j*8)*23+t*14,568-29*t+Math.cos(j)*7,5+t*10,3+5*t)
+ }
+ if(winter)for(let j=0;j<13;j++){
+  let a=746-j*7
+  diamond('#d5f7fac9',a,250+(828-a)/2,5+j%5)
+ }
+ if(rain||w.clock-w.wetTick<36)for(let i of [56,57,71,38,59,82]){
+  let [a,b]=xy(i);oval('#6ba1ae66',a,b,12,4);line('#fff1bf88',a-6,b,a+4,b,1)
+ }
+}
+function paths(){
+ for(let k of Object.keys(w.traffic||{})){
+  let i=+k
+  if(wild(i)||water(i)||house(i)||high(i)||x(i)===8||i===60)continue
+  let [u,v]=xy(i),paved=w.paving?.includes(i)
+  if(w.traffic[i]<4)continue
+  for(let j=0;j<Math.min(12,w.traffic[i]);j++)
+   diamond(paved?'#ac6549ca':'#ce944e55',u+Math.cos(i+j*3)*13,v+Math.sin(i-j)*6,paved?6:4)
+ }
+}
+function shelves(h){
+ if(h.k===4||h.k===0||h.k===8){
+  let n=Math.ceil(6*w.stock[h.k===8?8:0]/limit())
+  for(let i=0;i<Math.min(6,n);i++){
+   let a=i%3*7-23,b=1-Math.floor(i/3)*6
+   if(h.k===8){oval('#7b472d',a,b,4,2);oval('#ffc966',a,b-2,3,2)}
+   else{box('#613e34',a,b-7,7,7);box('#c28349',a+1,b-6,5,5);line('#efbb74',a+1,b-2,a+5,b-6,1)}
+  }
+ }
+ if(h.furnished){box('#67342a',12,-4,16,4);box('#cc914f',13,-6,14,3)}
+ if(w.clock%7200>=5400){for(let i=-2;i<3;i++)oval('#eefdffbc',i*6,-30-Math.abs(i)*2,5,2)}
+ if(h.paused){box(ink,-9,-28,18,12);box(cream,-5,-26,3,8);box(cream,2,-26,3,8)}
+ if(rainNow()&&!w.reduced)for(let j=0;j<3;j++){
+  let v=(T*38+j*7)%22
+  line('#bbf0ff88',-20+j*16,-23+v,-20+j*16,-20+v,1)
+ }
+}
+function weatherVeil(season){
+ g.save();g.globalCompositeOperation='source-atop'
+ if(!w.reduced&&w.fps!==15){
+  for(let j=0;j<3;j++)halo((T*9+j*413)%1330-130,186+j*82,155,'#112b451f')
+  if(w.clock%600<100||rainNow())for(let j=0;j<6;j++)halo(130+j*144+Math.sin(T*.18+j)*24,148+j%3*86,92,'#dae8f624')
+ }
+ if(w.sky==='Sunset'||!w.sky&&w.clock%600>388&&w.clock%600<450)halo(233,172,416,'#ff944739')
+ if(season!==1&&!w.reduced)for(let j=0;j<38;j++){
+  let a=103+(j*121+T*4)%750,b=88+(j*37+T*12)%390
+  oval(['#ffccc3bb','','#f5a42dbb','#f3ffffcc'][season],a+Math.sin(T+j)*5,b,2,1.5)
+ }
+ g.restore()
+}
 </script><script>'use strict'
 const $=s=>document.querySelector(s),canvas=$('#map'),panel=$('aside')
 let parked=null,observing=false,previousToolbar='',mode='town',tab='',choice=-1,who=0,lot=0,slot=1,pin=true,flash,ac,last=Date.now(),acc=0,frame=0,frac=0
@@ -1375,29 +1462,60 @@ function loadSlot(i){
  if(backup)notice('Recovered the previous save')
  else if(a&&w.log[0]?.includes('Welcome back'))notice(w.log[0])
 }
-function soundscape(){
- if(document.hidden||booting||titleOpen||!w.ambience||!w.volume||!ac||w.paused||w.timer||document.hidden)return
- const notes=[196,246.94,293.66,392,440,493.88,587.33]
- let t=ac.currentTime
- // A fresh filtered noise bed under each phrase, with softer wind in dry weather.
- let buf=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),samples=buf.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+const channels=['Music','Nature','Weather','Citizens','Buildings','Interface','Alerts']
+let mixer=[],masterBus
+function syncSound(){
+ if(!ac)return
+ if(!masterBus){
+  masterBus=ac.createGain();masterBus.connect(ac.destination)
+  mixer=channels.map(()=>{let gain=ac.createGain();gain.connect(masterBus);return gain})
+ }
+ masterBus.gain.setTargetAtTime(w.volume&&!document.hidden&&!titleOpen?w.volume*.48:0,ac.currentTime,.02)
+ mixer.forEach((v,i)=>v.gain.setTargetAtTime((w.mix?.[i]??.7)*(i<5&&(!w.ambience||w.paused||w.timer)?0:1),ac.currentTime,.04))
+}
+function bell(bus,hz,secs,amp,when=0,end=hz,pan=0){
+ let start=ac.currentTime+when,o=ac.createOscillator(),v=ac.createGain()
+ o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,start+secs)
+ v.gain.setValueAtTime(.00001,start);v.gain.exponentialRampToValueAtTime(amp,start+.016);v.gain.exponentialRampToValueAtTime(.00001,start+secs)
+ o.connect(v)
+ if(ac.createStereoPanner){let p=ac.createStereoPanner();p.pan.value=pan;v.connect(p);p.connect(mixer[bus])}
+ else v.connect(mixer[bus])
+ o.start(start);o.stop(start+secs+.02)
+}
+function wash(bus,frequency,amp,duration,type){
+ let t=ac.currentTime,b=ac.createBuffer(1,Math.floor(ac.sampleRate*duration),ac.sampleRate),d=b.getChannelData(0)
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1
  let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
- src.buffer=buf;filter.type='lowpass';filter.frequency.value=rainNow()?1900:360
- gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.022*w.volume,t+.6);gain.gain.linearRampToValueAtTime(0,t+6)
- src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start()
- if(rainNow())return
- for(let j=0;j<3;j++){
-  let o=ac.createOscillator(),v=ac.createGain(),a=t+j*.51
-  o.frequency.value=notes[(Math.floor(w.clock/12)+j*2)%notes.length]
-  v.gain.setValueAtTime(.0001,a);v.gain.exponentialRampToValueAtTime(.009*w.volume,a+.12);v.gain.exponentialRampToValueAtTime(.0001,a+3.6)
-  o.connect(v);v.connect(ac.destination);o.start(a);o.stop(a+3.7)
+ src.buffer=b;filter.type=type;filter.frequency.value=frequency
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(amp,t+.3);gain.gain.linearRampToValueAtTime(0,t+duration)
+ src.connect(filter);filter.connect(gain);gain.connect(mixer[bus]);src.start()
+}
+function soundscape(){
+ if(document.hidden||booting||titleOpen||!w.ambience||!w.volume||!ac||w.paused||w.timer)return
+ syncSound()
+ let phase=w.clock%600,night=phase>480,season=Math.floor(w.clock/1800)%4
+ wash(1,400,.036,6,'lowpass')
+ if(rainNow())wash(2,1600,.014,6,'highpass')
+ else if(night){for(let i=0;i<5;i++)bell(1,3220,.12,.005,i*.18,3350,-.6)}
+ else if(phase%28<10)for(let j=0;j<3;j++)bell(1,1640+j*220,.19,.011,j*.23,2350,.7)
+ if(!night&&phase%18<9){
+  let notes=[196,246.94,293.66,392,440,493.88,587.33]
+  for(let i=0;i<4;i++)bell(0,notes[(season+i+Math.floor(phase/13))%notes.length],3.4,.023,.6*i)
+ }
+ if(phase<6||phase>=470&&phase<476)bell(4,440,2,.035)
+ let walker=w.people.find(c=>c.route.length)
+ if(walker)for(let i=0;i<3;i++)bell(3,w.paving?.includes(walker.at)?310:185,.11,.012,i*.34,68,(x(walker.at)-5)/6)
+ for(let h of w.houses.filter(active).slice(0,5)){
+  let pan=(x(h.i)-5)/6
+  if(h.k===7)wash(4,800,.012,1,'bandpass')
+  if(h.k===6||h.left)for(let i=0;i<3;i++)bell(4,h.left?480:130,.21,.015,i*.52,83,pan)
+  if(h.k===8)for(let i=0;i<4;i++)bell(3,240+i*17,.3,.009,i*.27,190,pan)
  }
 }
 setInterval(soundscape,5600)
 function tone(hz=523){
- if(!w.volume||w.timer||typeof AudioContext=='undefined')return
- try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=hz;v.gain.value=.045*w.volume;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.42);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.44)}catch{}
+ if(!w.volume||w.timer||typeof AudioContext==='undefined')return
+ try{ac??=new AudioContext();ac.resume();syncSound();bell(hz===784?6:5,hz,.42,.043)}catch{}
 }
 function timerText(){
  if(!w.timer)return ''
@@ -1465,6 +1583,11 @@ function historyChart(i){
  }).join('')
  return '<svg viewBox="0 0 230 45" role="img" aria-label="Rates over '+span+' ticks"><path d="M2 41H228 M2 23H228 M2 5H228" stroke="#a77d4d55"/>'+chart+'</svg><small>Last '+(rows.length-1)+' min at 1× · <strong style="color:#206352">+'+(last.made[i]-base.made[i])+'</strong> / <strong style="color:#953d26">−'+(last.used[i]-base.used[i])+'</strong></small>'
 }
+document.addEventListener('input',e=>{
+ if(e.target.dataset?.bus==null)return
+ w.mix??=channels.map(()=>.7);w.mix[+e.target.dataset.bus]=Number(e.target.value)/100;syncSound()
+})
+document.addEventListener('visibilitychange',syncSound)
 function pantry(){
  let l=ledger(),{inbound,outbound}=claims()
  return (w.salvage?card(w.salvage+' recovered timber waiting for room'):'')+goods.map((g,i)=>card('<b>'+g+' · '+w.stock[i]+' / '+limit()+'</b><br>Reserved inbound '+inbound[i]+' · Out '+outbound[i]+'<br>Made '+l.made[i]+' · Used '+l.used[i]+(l.short[i]?'<br>Unmet '+l.short[i]:'')+historyChart(i))).join('')
@@ -1523,8 +1646,9 @@ function body(){
  case 'Journal':return btn('Letters','Letters · '+(w.letters?.length||0))+'<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
  case 'Focus':return (w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+btn('del'+i,'×','close'))).join('')
  case 'Tours':return '<p>Explore a working town. Changes here disappear when you end the tour. Your own world stays in its slot.</p>'+btn('tour2','Willowbend · 10 · Living world','gold')+btn('tour0','Orchard Reach · 30')+btn('tour1','Highgarden · 100')
+ case 'Mixer':return card(btn('sound',['Muted','Soft','Full'][w.volume])+btn('music',w.ambience?'Ambience on':'Ambience off'))+channels.map((name,i)=>card('<label>'+name+'<input type="range" min="0" max="100" data-bus="'+i+'" value="'+Math.round((w.mix?.[i]??.7)*100)+'"></label>')).join('')+btn('Options','Back')
  case 'Options':if(parked)return btn('returnTour','Return to my village')+btn('music',w.ambience?'Ambience on':'Ambience off')+btn('sound',['Off','Soft','Full'][w.volume])+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))
- return btn('title','Main menu')+btn('Guide','Kile’s guide','gold')+btn('large',w.large?'Regular text':'Larger text')+btn('brand',w.brand?'Postcard credit on':'Postcard credit off')+btn('restore','Restore before reset or import')+signature()+btn('rhythm',w.routines?'Daily routines on':'Daily routines off')+(window.tours?btn('Tours','Tour a sample village'):'')+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+btn('music',w.ambience?'Ambience on':'Ambience off')+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
+ return btn('title','Main menu')+btn('Mixer','Sound mixer')+btn('Guide','Kile’s guide','gold')+btn('large',w.large?'Regular text':'Larger text')+btn('brand',w.brand?'Postcard credit on':'Postcard credit off')+btn('restore','Restore before reset or import')+signature()+btn('rhythm',w.routines?'Daily routines on':'Daily routines off')+(window.tours?btn('Tours','Tour a sample village'):'')+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+btn('music',w.ambience?'Ambience on':'Ambience off')+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
  case 'Reset':return '<p>Start over in slot '+slot+'?</p>'+btn('resetNow','Start over')+btn('Options','Cancel')
  case 'Districts':return '<small>Specialties add one unit to each matching batch. Gardens grow food and grain. Commerce earns coins. Academies write lore.</small>'+wards.map((n,i)=>card('<b>'+n+'</b> · '+w.houses.filter(h=>district(h.i)==i).length+' buildings'+input('ward'+i,wardName(i))+'<select id="kind'+i+'">'+specialties.map((v,j)=>'<option value="'+j+'" '+(w.wards?.[i]?.kind===j?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn('wardSave'+i,'Apply'))).join('')+card(w.bank?'Riverbank open':btn('expand','Open 6 plots · 35 coins','gold',era()<2||w.stock[3]<35)+'<br>Requires Renaissance town')
  case 'Economy':return (w.censusLimit?card('Arrival limit · '+w.censusLimit+' residents'+btn('population','Allow more arrivals')):'')+btn('Districts','Districts & expansion','gold')+btn('Ledger','Warehouse ledger')+card(goods.map((g,i)=>g+' '+w.stock[i]).join(' · '))+'<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to '+capacity()+' people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
@@ -1545,6 +1669,7 @@ function outputStatus(h){
  return active.length?'On duty · '+active.map(c=>c.name).join(', '):p[4]?'Ready for a worker':'Complete'
 }
 function refresh(){
+ syncSound()
  document.body.classList?.toggle('large',!!w.large)
  document.body.classList?.toggle('still',!!w.reduced)
  draw(canvas,w.clock+frac,frac,choice>=0)
@@ -1735,7 +1860,7 @@ function miniature(a){
  return '<svg style="float:left;width:48px" viewBox="0 0 44 44" aria-label="Town layout"><rect width="44" height="44" rx="6" fill="#436650"/><path stroke="#79cddd" stroke-width="3" d="M34 0V44"/>'+dots+'</svg>'
 }
 function menu(page='main'){
- titleOpen=true
+ titleOpen=true;syncSound()
  document.body.classList.add('title')
  $('main').inert=true
  $('#cover').hidden=false

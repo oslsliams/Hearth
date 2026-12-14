@@ -375,6 +375,7 @@ function step(){
  collectTimber()
  w.clock++
  dailyLife()
+ if(rainNow())w.wetTick=w.clock
  if(w.clock%30==0&&w.people.length<Math.min(capacity(),beds(),w.censusLimit||100)&&w.stock[2]>=5&&village()){
   spend(2,4);let c=person(w.people.length);w.people.push(c);settleHomes();log(c.name+' settled in '+w.name)
  }

@@ -34,29 +34,60 @@ function loadSlot(i){
  if(backup)notice('Recovered the previous save')
  else if(a&&w.log[0]?.includes('Welcome back'))notice(w.log[0])
 }
-function soundscape(){
- if(document.hidden||booting||titleOpen||!w.ambience||!w.volume||!ac||w.paused||w.timer||document.hidden)return
- const notes=[196,246.94,293.66,392,440,493.88,587.33]
- let t=ac.currentTime
- // A fresh filtered noise bed under each phrase, with softer wind in dry weather.
- let buf=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),samples=buf.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+const channels=['Music','Nature','Weather','Citizens','Buildings','Interface','Alerts']
+let mixer=[],masterBus
+function syncSound(){
+ if(!ac)return
+ if(!masterBus){
+  masterBus=ac.createGain();masterBus.connect(ac.destination)
+  mixer=channels.map(()=>{let gain=ac.createGain();gain.connect(masterBus);return gain})
+ }
+ masterBus.gain.setTargetAtTime(w.volume&&!document.hidden&&!titleOpen?w.volume*.48:0,ac.currentTime,.02)
+ mixer.forEach((v,i)=>v.gain.setTargetAtTime((w.mix?.[i]??.7)*(i<5&&(!w.ambience||w.paused||w.timer)?0:1),ac.currentTime,.04))
+}
+function bell(bus,hz,secs,amp,when=0,end=hz,pan=0){
+ let start=ac.currentTime+when,o=ac.createOscillator(),v=ac.createGain()
+ o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,start+secs)
+ v.gain.setValueAtTime(.00001,start);v.gain.exponentialRampToValueAtTime(amp,start+.016);v.gain.exponentialRampToValueAtTime(.00001,start+secs)
+ o.connect(v)
+ if(ac.createStereoPanner){let p=ac.createStereoPanner();p.pan.value=pan;v.connect(p);p.connect(mixer[bus])}
+ else v.connect(mixer[bus])
+ o.start(start);o.stop(start+secs+.02)
+}
+function wash(bus,frequency,amp,duration,type){
+ let t=ac.currentTime,b=ac.createBuffer(1,Math.floor(ac.sampleRate*duration),ac.sampleRate),d=b.getChannelData(0)
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1
  let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain()
- src.buffer=buf;filter.type='lowpass';filter.frequency.value=rainNow()?1900:360
- gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.022*w.volume,t+.6);gain.gain.linearRampToValueAtTime(0,t+6)
- src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start()
- if(rainNow())return
- for(let j=0;j<3;j++){
-  let o=ac.createOscillator(),v=ac.createGain(),a=t+j*.51
-  o.frequency.value=notes[(Math.floor(w.clock/12)+j*2)%notes.length]
-  v.gain.setValueAtTime(.0001,a);v.gain.exponentialRampToValueAtTime(.009*w.volume,a+.12);v.gain.exponentialRampToValueAtTime(.0001,a+3.6)
-  o.connect(v);v.connect(ac.destination);o.start(a);o.stop(a+3.7)
+ src.buffer=b;filter.type=type;filter.frequency.value=frequency
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(amp,t+.3);gain.gain.linearRampToValueAtTime(0,t+duration)
+ src.connect(filter);filter.connect(gain);gain.connect(mixer[bus]);src.start()
+}
+function soundscape(){
+ if(document.hidden||booting||titleOpen||!w.ambience||!w.volume||!ac||w.paused||w.timer)return
+ syncSound()
+ let phase=w.clock%600,night=phase>480,season=Math.floor(w.clock/1800)%4
+ wash(1,400,.036,6,'lowpass')
+ if(rainNow())wash(2,1600,.014,6,'highpass')
+ else if(night){for(let i=0;i<5;i++)bell(1,3220,.12,.005,i*.18,3350,-.6)}
+ else if(phase%28<10)for(let j=0;j<3;j++)bell(1,1640+j*220,.19,.011,j*.23,2350,.7)
+ if(!night&&phase%18<9){
+  let notes=[196,246.94,293.66,392,440,493.88,587.33]
+  for(let i=0;i<4;i++)bell(0,notes[(season+i+Math.floor(phase/13))%notes.length],3.4,.023,.6*i)
+ }
+ if(phase<6||phase>=470&&phase<476)bell(4,440,2,.035)
+ let walker=w.people.find(c=>c.route.length)
+ if(walker)for(let i=0;i<3;i++)bell(3,w.paving?.includes(walker.at)?310:185,.11,.012,i*.34,68,(x(walker.at)-5)/6)
+ for(let h of w.houses.filter(active).slice(0,5)){
+  let pan=(x(h.i)-5)/6
+  if(h.k===7)wash(4,800,.012,1,'bandpass')
+  if(h.k===6||h.left)for(let i=0;i<3;i++)bell(4,h.left?480:130,.21,.015,i*.52,83,pan)
+  if(h.k===8)for(let i=0;i<4;i++)bell(3,240+i*17,.3,.009,i*.27,190,pan)
  }
 }
 setInterval(soundscape,5600)
 function tone(hz=523){
- if(!w.volume||w.timer||typeof AudioContext=='undefined')return
- try{ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=hz;v.gain.value=.045*w.volume;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.42);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.44)}catch{}
+ if(!w.volume||w.timer||typeof AudioContext==='undefined')return
+ try{ac??=new AudioContext();ac.resume();syncSound();bell(hz===784?6:5,hz,.42,.043)}catch{}
 }
 function timerText(){
  if(!w.timer)return ''
@@ -124,6 +155,11 @@ function historyChart(i){
  }).join('')
  return '<svg viewBox="0 0 230 45" role="img" aria-label="Rates over '+span+' ticks"><path d="M2 41H228 M2 23H228 M2 5H228" stroke="#a77d4d55"/>'+chart+'</svg><small>Last '+(rows.length-1)+' min at 1× · <strong style="color:#206352">+'+(last.made[i]-base.made[i])+'</strong> / <strong style="color:#953d26">−'+(last.used[i]-base.used[i])+'</strong></small>'
 }
+document.addEventListener('input',e=>{
+ if(e.target.dataset?.bus==null)return
+ w.mix??=channels.map(()=>.7);w.mix[+e.target.dataset.bus]=Number(e.target.value)/100;syncSound()
+})
+document.addEventListener('visibilitychange',syncSound)
 function pantry(){
  let l=ledger(),{inbound,outbound}=claims()
  return (w.salvage?card(w.salvage+' recovered timber waiting for room'):'')+goods.map((g,i)=>card('<b>'+g+' · '+w.stock[i]+' / '+limit()+'</b><br>Reserved inbound '+inbound[i]+' · Out '+outbound[i]+'<br>Made '+l.made[i]+' · Used '+l.used[i]+(l.short[i]?'<br>Unmet '+l.short[i]:'')+historyChart(i))).join('')
@@ -182,8 +218,9 @@ function body(){
  case 'Journal':return btn('Letters','Letters · '+(w.letters?.length||0))+'<h3>Milestones</h3>'+w.milestones.slice().reverse().map(s=>card(esc(s))).join('')+'<h3>Daily life</h3>'+w.log.map(s=>card(esc(s))).join('')
  case 'Focus':return (w.timer?'<h2 id="clock"></h2>'+btn('hold',w.timer.left?'Resume':'Pause')+btn('cancel','Cancel'): '<small>Finish a focus session for one spark.</small><p>'+[15,25,45,60].map(n=>btn('start'+n,n+'m')).join('')+'</p><input id="mins" type="number" value="25" min="1" max="240">'+btn('custom','Start focus','gold')+btn('break','5m break'))+card(w.sessions.length+' sessions complete')+'<h3>Local tasks</h3>'+input('task','','New task')+btn('add','Add task')+w.tasks.map((t,i)=>card(btn('done'+i,t.done?'✓':'○')+' '+esc(t.name)+' '+btn('del'+i,'×','close'))).join('')
  case 'Tours':return '<p>Explore a working town. Changes here disappear when you end the tour. Your own world stays in its slot.</p>'+btn('tour2','Willowbend · 10 · Living world','gold')+btn('tour0','Orchard Reach · 30')+btn('tour1','Highgarden · 100')
+ case 'Mixer':return card(btn('sound',['Muted','Soft','Full'][w.volume])+btn('music',w.ambience?'Ambience on':'Ambience off'))+channels.map((name,i)=>card('<label>'+name+'<input type="range" min="0" max="100" data-bus="'+i+'" value="'+Math.round((w.mix?.[i]??.7)*100)+'"></label>')).join('')+btn('Options','Back')
  case 'Options':if(parked)return btn('returnTour','Return to my village')+btn('music',w.ambience?'Ambience on':'Ambience off')+btn('sound',['Off','Soft','Full'][w.volume])+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))
- return btn('title','Main menu')+btn('Guide','Kile’s guide','gold')+btn('large',w.large?'Regular text':'Larger text')+btn('brand',w.brand?'Postcard credit on':'Postcard credit off')+btn('restore','Restore before reset or import')+signature()+btn('rhythm',w.routines?'Daily routines on':'Daily routines off')+(window.tours?btn('Tours','Tour a sample village'):'')+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+btn('music',w.ambience?'Ambience on':'Ambience off')+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
+ return btn('title','Main menu')+btn('Mixer','Sound mixer')+btn('Guide','Kile’s guide','gold')+btn('large',w.large?'Regular text':'Larger text')+btn('brand',w.brand?'Postcard credit on':'Postcard credit off')+btn('restore','Restore before reset or import')+signature()+btn('rhythm',w.routines?'Daily routines on':'Daily routines off')+(window.tours?btn('Tours','Tour a sample village'):'')+card('Light & weather<br>'+['Auto','Sunset','Night','Rain','Day'].map((n,i)=>btn('sky'+i,n,(w.sky||'Auto')==n?'on':'')).join(''))+ btn('Name','Rename town')+btn('guide','Replay tips')+card('Sound '+btn('sound',['Off','Soft','Full'][w.volume])+' '+btn('rain',w.weather?'Rain on':'Rain off'))+btn('music',w.ambience?'Ambience on':'Ambience off')+card(btn('motion',w.reduced?'Restore motion':'Reduce motion')+btn('fps',({15:'Battery',30:'Balanced',60:'High'})[w.fps]+' · '+w.fps+' fps'))+(native?card(btn('mode3',pin?'Unpin':'Pin on top')+btn('mode2','Click through')+'<br><small>Recover with ♨ → Show & interact in the menu bar or tray.</small>'):'')+card('Save slot '+[1,2,3].map(i=>btn('slot'+i,i,i==slot?'on':'')).join('')+'<br>'+btn('save','Save now')+btn('export','Export')+btn('import','Import')+btn('Reset','Reset')+'<input id="file" type="file" accept=".json" hidden>')+'<p>Hearth · Unseen Interactive</p>'
  case 'Reset':return '<p>Start over in slot '+slot+'?</p>'+btn('resetNow','Start over')+btn('Options','Cancel')
  case 'Districts':return '<small>Specialties add one unit to each matching batch. Gardens grow food and grain. Commerce earns coins. Academies write lore.</small>'+wards.map((n,i)=>card('<b>'+n+'</b> · '+w.houses.filter(h=>district(h.i)==i).length+' buildings'+input('ward'+i,wardName(i))+'<select id="kind'+i+'">'+specialties.map((v,j)=>'<option value="'+j+'" '+(w.wards?.[i]?.kind===j?'selected':'')+'>'+v+'</option>').join('')+'</select>'+btn('wardSave'+i,'Apply'))).join('')+card(w.bank?'Riverbank open':btn('expand','Open 6 plots · 35 coins','gold',era()<2||w.stock[3]<35)+'<br>Requires Renaissance town')
  case 'Economy':return (w.censusLimit?card('Arrival limit · '+w.censusLimit+' residents'+btn('population','Allow more arrivals')):'')+btn('Districts','Districts & expansion','gold')+btn('Ledger','Warehouse ledger')+card(goods.map((g,i)=>g+' '+w.stock[i]).join(' · '))+'<p>Storage limit per good · '+limit()+'</p><p>Settlers return supplies to the fire. Idle workers gather basic goods. Food supports new arrivals, up to '+capacity()+' people.</p>'+w.houses.map(h=>card(btn('prop'+h.i,esc(h.name||plans[h.k][0]))+'<br>'+plans[h.k][3]+(h.left?' · Building':' · Level '+h.level))).join('')
@@ -204,6 +241,7 @@ function outputStatus(h){
  return active.length?'On duty · '+active.map(c=>c.name).join(', '):p[4]?'Ready for a worker':'Complete'
 }
 function refresh(){
+ syncSound()
  document.body.classList?.toggle('large',!!w.large)
  document.body.classList?.toggle('still',!!w.reduced)
  draw(canvas,w.clock+frac,frac,choice>=0)
@@ -394,7 +432,7 @@ function miniature(a){
  return '<svg style="float:left;width:48px" viewBox="0 0 44 44" aria-label="Town layout"><rect width="44" height="44" rx="6" fill="#436650"/><path stroke="#79cddd" stroke-width="3" d="M34 0V44"/>'+dots+'</svg>'
 }
 function menu(page='main'){
- titleOpen=true
+ titleOpen=true;syncSound()
  document.body.classList.add('title')
  $('main').inert=true
  $('#cover').hidden=false
